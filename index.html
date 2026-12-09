@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Serena Haven | Boutique Hotel</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const yearSpan = document.getElementById("currentYear");
+
+            if (yearSpan) {
+                yearSpan.textContent = new Date().getFullYear();
+            }
+        });
+    </script>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <header class="navbar">
+        <a href="#home" class="logo">SERENA HAVEN</a>
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#rooms">Rooms</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- Hero Section -->
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <p class="eyebrow">WELCOME TO SERENA HAVEN</p>
+
+                <h1>Where Comfort Meets Elegance</h1>
+
+                <p>
+                    Discover a peaceful escape with exceptional hospitality,
+                    beautiful rooms, and memorable experiences.
+                </p>
+
+                <a href="#rooms" class="button">Explore Our Rooms</a>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section class="about" id="about">
+            <div class="about-content">
+                <p class="eyebrow">ABOUT SERENA HAVEN</p>
+
+                <h2>A Peaceful Escape, Designed Around You</h2>
+
+                <p>
+                    At Serena Haven, we believe every stay should feel special.
+                    Enjoy elegant rooms, warm hospitality, and a relaxing
+                    atmosphere designed to make you feel at home.
+                </p>
+
+                <p>
+                    Whether you are travelling for business or leisure,
+                    our goal is to make your experience comfortable,
+                    memorable, and exceptional.
+                </p>
+            </div>
+        </section>
+
+        <!-- Booking Enquiry Section -->
+        <section
+            class="booking-enquiry"
+            id="booking-enquiry"
+            style="text-align: center;"
+        >
+            <p class="eyebrow">STAY WITH US</p>
+
+            <h2>Discover Your Perfect Stay</h2>
+
+            <div class="room-card">
+                <img
+                    src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80"
+                    alt="Deluxe Guest Room"
+                >
+
+                <div>
+                    <h3>Deluxe Guest Room</h3>
+
+                    <p>
+                        A comfortable retreat designed for rest and relaxation.
+                    </p>
+
+                    <p class="price">From Ksh 8,500 per night</p>
+                </div>
+
+                <button type="button" id="bookingButton" class="button">
+                    Enquire About Booking
+                </button>
+            </div>
+
+            <div class="booking-section">
+                <p id="bookingMessage" aria-live="polite"></p>
+
+                <form id="bookingForm">
+                    <h3>Booking Enquiry</h3>
+
+                    <label for="guestName">Your name</label>
+                    <input
+                        type="text"
+                        id="guestName"
+                        name="guestName"
+                        required
+                    >
+
+                    <label for="guestEmail">Email address</label>
+                    <input
+                        type="email"
+                        id="guestEmail"
+                        name="guestEmail"
+                        required
+                    >
+
+                    <label for="checkIn">Check-in date</label>
+                    <input
+                        type="date"
+                        id="checkIn"
+                        name="checkIn"
+                        required
+                    >
+
+                    <label for="checkOut">Check-out date</label>
+                    <input
+                        type="date"
+                        id="checkOut"
+                        name="checkOut"
+                        required
+                    >
+
+                    <label for="selectedRoom">Selected Room</label>
+                    <input
+                        type="text"
+                        id="selectedRoom"
+                        name="selectedRoom"
+                        readonly
+                        required
+                    >
+
+                    <label for="guests">Number of guests</label>
+                    <input
+                        type="number"
+                        id="guests"
+                        name="guests"
+                        min="1"
+                        max="10"
+                        value="1"
+                        required
+                    >
+
+                    <button type="submit" class="button">
+                        Submit Enquiry
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Rooms and Suites -->
+        <section class="rooms" id="rooms">
+            <h2>Our Rooms &amp; Suites</h2>
+
+            <p>Experience comfort and elegance at Serena Haven.</p>
+
+            <div class="room-gallery">
+
+                <div class="room-card">
+                    <img
+                        src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80"
+                        alt="Deluxe hotel room"
+                    >
+
+                    <h3>Deluxe Guest Room</h3>
+
+                    <p>A comfortable room for a relaxing stay.</p>
+
+                    <p class="room-price">Ksh 8,500 per night</p>
+
+                    <button
+                        type="button"
+                        class="book-room-btn"
+                        data-room="Deluxe Guest Room"
+                    >
+                        Book This Room
+                    </button>
+                </div>
+
+                <div class="room-card">
+                    <img
+                        src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80"
+                        alt="Executive hotel suite"
+                    >
+
+                    <h3>Executive Suite</h3>
+
+                    <p>Enjoy extra space and a touch of luxury.</p>
+
+                    <p class="room-price">Ksh 15,000 per night</p>
+
+                    <button
+                        type="button"
+                        class="book-room-btn"
+                        data-room="Executive Suite"
+                    >
+                        Book This Room
+                    </button>
+                </div>
+
+                <div class="room-card">
+                    <img
+                        src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80"
+                        alt="Premium hotel suite"
+                    >
+
+                    <h3>Premium Suite</h3>
+
+                    <p>A refined retreat for a special getaway.</p>
+
+                    <p class="room-price">Ksh 20,000 per night</p>
+
+                    <button
+                        type="button"
+                        class="book-room-btn"
+                        data-room="Premium Suite"
+                    >
+                        Book This Room
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Hotel Amenities -->
+        <section class="amenities" id="amenities">
+            <p class="eyebrow">EXPERIENCE SERENA HAVEN</p>
+
+            <h2>Our Hotel Amenities</h2>
+
+            <p class="amenities-intro">
+                Everything you need for a comfortable and memorable stay.
+            </p>
+
+            <div class="amenities-grid">
+
+                <div class="amenity-card">
+                    <h3>Free Wi-Fi</h3>
+
+                    <p>
+                        Stay connected throughout your visit with complimentary Wi-Fi.
+                    </p>
+                </div>
+
+                <div class="amenity-card">
+                    <h3>Swimming Pool</h3>
+
+                    <p>Relax and unwind with a refreshing swim.</p>
+                </div>
+
+                <div class="amenity-card">
+                    <h3>Restaurant</h3>
+
+                    <p>
+                        Enjoy delicious meals in a welcoming dining environment.
+                    </p>
+                </div>
+
+                <div class="amenity-card">
+                    <h3>Spa &amp; Wellness</h3>
+
+                    <p>
+                        Refresh your body and mind with a peaceful wellness experience.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Guest Reviews -->
+        <section class="reviews" id="reviews">
+            <h2>What Our Guests Say</h2>
+
+            <p class="reviews-intro">
+                Sample guest reviews for Serena Haven.
+            </p>
+
+            <div class="reviews-container">
+
+                <div class="review-card">
+                    <div class="stars">★★★★★</div>
+
+                    <p>
+                        "A peaceful place to relax. The room was beautiful and comfortable."
+                    </p>
+
+                    <h3>- Grace M.</h3>
+
+                    <span>Sample Review</span>
+                </div>
+
+                <div class="review-card">
+                    <div class="stars">★★★★★</div>
+
+                    <p>
+                        "The elegant atmosphere made the stay feel special and relaxing."
+                    </p>
+
+                    <h3>- Daniel K.</h3>
+
+                    <span>Sample Review</span>
+                </div>
+
+                <div class="review-card">
+                    <div class="stars">★★★★★</div>
+
+                    <p>
+                        "A lovely hotel design with welcoming space and a luxurious feel."
+                    </p>
+
+                    <h3>- Faith W.</h3>
+
+                    <span>Sample Review</span>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+<!-- BOOKING ENQUIRIES DASHBOARD-->
+ <section class="booking-dashboard" id="booking-dashboard">
+    <h2>Booking Enquiries Dashboard</h2>
+    <p>View the enquiries saved in this browser.</p>
+
+    <button type="button" id="viewEnquiriesBtn">
+        View Saved Enquiries
+    </button>
+    <button type="button" id="exportEnquiriesBtn">Export to CSV</button>
+
+    <p id="enquirycount">Saved enquiries: 0</p>
+
+    <div class="enquiry-table-wrapper">
+        <table class="enquiry-table">
+            <thead>
+                <tr>
+                    <th>Guest Name</th>
+                    <th>Email</th>
+                    <th>Room</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Guests</th>
+                    <th>Submitted</th>
+                </tr>
+            </thead>
+            <tbody id="enquiryTableBody">
+                <tr>
+                    <td colspan="7">Click "View Saved Enquiries" to load records.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+ </section>
+
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="footer-content">
+            <h2>Serena Haven</h2>
+
+            <p>Your comfort, our priority.</p>
+
+            <h3>Contact Us</h3>
+
+            <p>Email: info@serenahaven.example</p>
+
+            <p>+254 746 378 739</p>
+
+            <p>Location: Nairobi, Kenya</p>
+
+            <p class="copyright">
+                &copy; <span id="currentYear"></span>
+                Serena Haven. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>
