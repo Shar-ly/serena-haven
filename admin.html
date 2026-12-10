@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewpoint" content="width=device-width, initial-scale=1.0">
+    <title>Serena Haven | Admin Login</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f5f1e8;
+            color: #26382f;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            padding: 35px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px rgb(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            margin-top: 0;
+            text-align: center;
+            color: #234b3a;
+        }
+
+        p {
+            text-align: center;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            background: #234b3a;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        #loginMessage {
+            margin-top: 18px;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <main class="login-card">
+        <h1>Serena Haven</h1>
+        <p>Adminstrator Login</p>
+
+        <form id="adminLoginForm">
+            <label for="adminEmail">Email Address</label>
+            <input
+            type="email"
+            id="adminEmail"
+            autocomplete="username"
+            required
+            >
+
+            <label for="adminPassword">Password</label>
+            <input
+            type="password"
+            id="adminPassword"
+            autocomplete="current-password"
+            required
+            >
+
+            <button type="submit" id="loginButton">
+                Sign In
+            </button>
+
+            <p id="loginMessage" role="status"></p>
+        </form>
+    </main>
+
+    <script type="module">
+        import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+        const supabaseUrl = "https://tsctryqvtnwalgoilagf.supabase.co/rest/v1/";
+        const supabaseKey = "sb_publishable_7kHY5IRnEAtQ7i5lPtgTFg_MsTwE4pF";
+
+        const supabase = createClient(
+            supabaseUrl,
+            supabaseKey
+        );
+
+        const form = document.getElementById("adminLoginForm");
+        const message = document.getElementById("loginMessage");
+        const button = document.getElementById("loginButton");
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            message.textContent = "Signing in...";
+            message.style.color = "#234b3a";
+            button.disabled = true;
+
+            const email = document.getElementById("adminEmail").value.trim();
+            const password = document.getElementById("adminPassword").value;
+
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+
+                if (error) {
+                    throw error;
+                }
+
+                const { data: adminRecord, error: adminError } = await supabase
+                    .from("admin_user")
+                    .select("user_id")
+                    .eq("user_id", data.user.id)
+                    .maybeSingle();
+
+                if (adminError) {
+                    throw adminError;
+                }
+
+                if (!adminRecord) {
+                    await supabase.auth.signOut();
+                    throw new Error(
+                        "This account is not authorised as an administrator."
+                    );
+                }
+
+                message.textContent =
+                    "Login successful! Your administrator access is verified.";
+                message.style.color = "#176b3a";
+            } catch (error) {
+                message.textContent =
+                    error.message || "Login failed. Please try again.";
+                message.style.color = "#b42318";
+            } finally {
+                button.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
