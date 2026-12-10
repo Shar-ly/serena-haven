@@ -169,7 +169,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     JSON.stringify(savedEnquiries)
                 );
 
-                const response = await fetch(bookingForm.action, {
+                const response = await fetch("https://formspree.io/f/myejkvrw", {
                     method: "POST",
                     body: new FormData(bookingForm),
                     headers: {
@@ -178,7 +178,20 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
 
                 if (!response.ok) {
-                    throw new Error("Formspree submission failed");
+                    let errorDetails = "HTTP" + response.status;
+
+                    try {
+                        const results = await response.json();
+
+                        if (results.errors) {
+                            errorDetails = results.errors
+                            .map(error => error.message)
+                            .join(",");
+                        }
+                    }catch (e) {
+                        // Keep the HTTP status if the response isn't JSON.
+                    }
+                    throw new Error(errorDetails);
                 }
 
                 showBookingMessage(
@@ -187,7 +200,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
             }catch (error) {
                 showBookingMessage(
-                    "Your enquiry could not be saved. Please try again.",
+                    "Your enquiry could not be saved. Please try again. " + error.message,
                     true
                 );
             }
