@@ -101,7 +101,7 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         }
 
-        bookingForm.addEventListener("submit", function (event) {
+        bookingForm.addEventListener("submit", async function (event) {
             event.preventDefault();
 
             if (bookingMessage) {
@@ -168,6 +168,18 @@ document.addEventListener("DOMContentLoaded", function () {
                     "serenaHavenEnquiries",
                     JSON.stringify(savedEnquiries)
                 );
+
+                const response = await fetch(bookingForm.action, {
+                    method: "POST",
+                    body: new FormData(bookingForm),
+                    headers: {
+                        Accept: "application/json"
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Formspree submission failed");
+                }
 
                 showBookingMessage(
                     "Thank you, " + name + "! Your enquiry has been saved successfully.",
