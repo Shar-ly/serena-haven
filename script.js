@@ -1,4 +1,8 @@
 document.addEventListener("DOMContentLoaded", function () {
+
+    // SUPABASE CONNECTION
+    const supabaseUrl = "https://tsctryqvtnwalgoilagf.supabase.co"
+    const supabaseKey = "sb_publishable_7kHY5IRnEAtQ7i5lPtgTFg_MsTwE4pF"
     // =====================================
     // 1. ROOM SELECTION
     // =====================================
@@ -194,10 +198,51 @@ document.addEventListener("DOMContentLoaded", function () {
                     throw new Error(errorDetails);
                 }
 
-                showBookingMessage(
-                    "Thank you, " + name + "! Your enquiry has been saved successfully.",
-                    false
-                );
+                let supabaseSaved = false;
+
+                try {
+                    const supabaseResponse = await fetch(
+                        supabaseUrl + "/rest/v1/booking_enquiries",
+                        {
+                            method: "POST",
+                            headers: {
+                                "apikey": supabaseKey,
+                                "Authorization": "Bearer" + supabaseKey,
+                                "Content-Type": "application/json",
+                                "Prefer": "return-minimal"
+                            },
+                            body: JSON.stringify({
+                                guest_name: name,
+                                email: email,
+                                room: room,
+                                check_in: arrival || null,
+                                check_Out: departure || null,
+                                guests: guestCount ? Number(guestCount) : null
+                            })
+                        }
+                    );
+
+                    if (!supabaseResponse.ok) {
+                        const errorDetails = await supabaseResponse.text();
+                        throw new Error(errorDetails);
+                    }
+
+                    supabaseSaved = true;
+                } catch (supabaseError) {
+                    console.error("Supabase save failed:", supabaseError);
+                }
+
+                if (supabaseSaved) {
+                    showBookingMessage(
+                        "Thank you, " + name + "Your enquiry has been saved successfully.",
+                        false
+                    );
+                } else {
+                    showBookingMessage(
+                        "Your enquiry was sent, but could not be saved to the admin dashboard. Please check the connection and try again.",
+                        true
+                    );
+                }
             }catch (error) {
                 showBookingMessage(
                     "Your enquiry could not be saved. Please try again. " + error.message,
