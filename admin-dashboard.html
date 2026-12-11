@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewpoint" content="width=devce-width, initial-scale=1.0">
+        <title>Serena Haven | Admin Dashboard</title>
+
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+                background: #f5f1e8;
+                color: #26383f;
+            }
+
+            header {
+                background: #234b3a;
+                color: white;
+                padding: 25px 20px;
+            }
+
+            header h1 {
+                margin: 0 0 8px;
+            }
+
+            header p {
+                margin: 0;
+                color: #e3e9e4;
+            }
+
+            main {
+                max-width: 1150px;
+                margin: 30px auto;
+                padding: 0 18px;
+            }
+
+            .panel {
+                background: white;
+                padding: 24px;
+                border-radius: 12px;
+                box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+                margin-bottom: 22px;
+            }
+
+            .stats {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                gap: 18px;
+            }
+
+            .stat-number {
+                font-size: 32px;
+                font-weight: bold;
+                color: #234b3a;
+                margin-top: 10px;
+            }
+
+            .table-wrap {
+                overflow-x: auto;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                min-width: 650px;
+            }
+
+            th, td {
+                padding: 13px;
+                border-bottom: 1px solid #e5e5e5;
+                text-align: left;
+            }
+
+            th {
+                background: #edf3ee;
+            }
+
+            button {
+                padding: 10px 15px;
+                border: none;
+                border-radius: 6px;
+                background: #234b3a;
+                color: white;
+                cursor: pointer;
+                font-size: 14px;
+            }
+
+            button:disabled {
+                opacity: 0.6;
+                cursor: wait;
+            }
+
+            .danger {
+                background: #b42318;
+            }
+
+            #statusMessage {
+                overflow-wrap: anywhere;
+                line-height: 1.5;
+            }
+
+            .muted {
+                color: #666;
+            }
+
+            @media (max-width: 600px) {
+                .panel {
+                    padding: 16px;
+                }
+                header h1 {
+                    font-size: 24px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>Serena Haven</h1>
+            <p>Booking Enquiries Dashboard</p>
+        </header>
+
+        <main>
+            <section class="panel">
+                <h2>Welcome, Administrator</h2>
+                <p class="muted">View and manage booking enquiries stored in your database.</p>
+                <button id="refreshButton" type="button">Refresh Enquiries</button>
+                <button id="logoutButton" type="button">Sign Out</button>
+
+                <p id="statusMessage" role="status">Checking your administrator access...</p>
+             </section>
+ 
+             <section class="stats">
+                <div class="panel">
+                    <h3>Total Enquiries</h3>
+                    <div class="stat-number" id="totalCount">-</div>
+                </div>
+
+                <div class="panel">
+                    <h3>Upcoming Check-ins</h3>
+                    <div class="stat-number" id="upcomingCount">-</div>
+                </div>
+             </section>
+
+             <section class="panel">
+                <h2>Booking Enquiries</h2>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Guest</th>
+                                <th>Email</th>
+                                <th>Room</th>
+                                <th>Check-in</th>
+                                <th>Check-out</th>
+                                <th>Guests</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="enquiriesTable">
+                            <tr>
+                                <td colspan="7">Loading Enquiries</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+             </section>
+        </main>
+
+        <script type="module">
+            import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+            const supabaseUrl = "https://tsctryqvtnwalgoilagf.supabase.co/rest/v1/";
+            const supabaseKey = "sb_publishable_7kHY5IRnEAtQ7i5lPtgTFg_MsTwE4pF";
+
+            const supabase = createClient(supabaseUrl, supabaseKey);
+
+            const statusMessage = document.getElementById("statusMessage");
+            const tableBody = document.getElementById("enquiriesTable");
+            const totalCount = document.getElementById("totalCount");
+            const upcomingCount = document.getElementById("upcomingCount");
+            const refreshButton = document.getElementById("refreshButton");
+            const logoutButton = document.getElementById("logoutButton");
+
+            function showStatus(message, isError = false) {
+                statusMessage.textContent = message;
+                statusMessage.style.color = isError ? "#b42318" : "#234b3a";
+            }
+
+            function addCell(row, value) {
+                const cell = document.createElement("td");
+                cell.textContent = value == null || value === ""
+                    ? "-"
+                    : String(value);
+                row.appendChild(cell);
+            }
+
+            async function checkAdmin() {
+                const { data, error } = await supabase.auth.getSession();
+
+                if (error || !data.session) {
+                    showStatus(
+                        "Please sign in through the administrator login page first",
+                        true
+                    );
+                    return false;
+                }
+
+                const { data: admin, error: adminError } = await supabase
+                    .from("admin_user")
+                    .select("user_id")
+                    .eq("user_id", data.session.user.id)
+                    .maybeSingle();
+
+                if (adminError || !admin) {
+                    await supabase.auth.signOut();
+                    showStatus(
+                        "Administrator access could not be verified. Please sign in with your authorised admin account.",
+                        true
+                    );
+                    return false;
+                }
+ 
+                return true;
+                
+            }
+            async function loadEnquries () {
+                tableBody.replaceChildren();
+
+                const authorised = await checkAdmin();
+
+                if (!authorised) {
+                    totalCount.textContent = "_",
+                    totalCount.textContent = "_";
+                    upcomingCount.textContent = "_";
+                    const row = document.createElement("tr");
+                    const cell = document.createElement("td");
+                    row.appendChild(cell);
+                    tableBody.appendChild(row);
+                    return;
+                }
+
+                showStatus("Loading enquiries...");
+
+                const { data: enquiries, error } = await supabase
+                .from("booking_enquiries")
+                .select("*")
+                .order("created_at", { ascending: false});
+
+                if (error) {
+                    showStatus(
+                        "Could not load enquiries: " + error.message, true   
+                    );
+                    return
+                }
+
+                const records = enquiries || [];
+                const today = new Date().toISOString().slice(0, 10);
+
+                totalCount.textContent = records.length;
+                upcomingCount.textContent = records.filter(item =>
+                    item.check_in && item.check_in >= today
+                ).length;
+
+                if (records.length === 0) {
+                    const row = document.createElement("tr");
+                    const cell = document.createElement("td");
+                    cell.colSpan = 7;
+                    cell.textContent = 
+                    "No enquiries are stored in supabase yet.";
+                    row.appendChild(cell);
+                    tableBody.appendChild(row);
+
+                    showStatus(
+                        "Acess verified. No enquiries are stored in supabase yet."
+                    );
+                    return;
+                }
+
+                records.forEach(item => {
+                    const row = document.createElement("tr");
+
+                    addCell (row, item.guest_name);
+                    addCell (row, item.email);
+                    addCell (row, item.room);
+                    addCell (row, item.check_in);
+                    addCell (row, check_out);
+                    addCell (row, item.guests);
+
+                    const actionCell = document.createElement("td");
+                    const deleteButton = document.createElement("button");
+
+                    deleteButton.textContent = "Delete";
+                    deleteButton.className = "danger";
+
+                    deleteButton.addEventListener("click", async () => {
+                        if(!confirm("Delete this enquiry permanently?")) {
+                            return;
+                        }
+
+                        deleteButton.disabled = true;
+                        const { error: deleteError } = await supabase 
+                        .from("booking_enquiries")
+                        .delete()
+                        .eq("id", item.id);
+
+                        if (deleteError) {
+                            showStatus(
+                                "Could not delete enquiry: " + deleteError.message,
+                                true
+                            );
+                            deleteButton.disabled = false;
+                            return;
+                        }
+
+                        showStatus("Enquiry deleted.");
+                        await loadEnquries();
+                    });
+
+                    actionCell.appendChild(deleteButton);
+                    row.appendChild(actionCell);
+                    tableBody.appendChild(row);
+                 });
+
+                 showStatus("Administrator access verified. Enquiries loaded.");
+            }
+
+            document.getElementById("refreshButton").addEventListener("click", async () =>{
+                await supabase.auth.signOut();
+                window.location.href = "admin.html";
+            });
+                
+         loadEnquries();
+        </script>
+    </body>
+</html>
