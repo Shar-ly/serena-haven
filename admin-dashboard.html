@@ -12,9 +12,11 @@
 
             body {
                 margin: 0;
-                font-family: Arial, sans-serif;
+                padding: 40px;
                 background: #f5f1e8;
-                color: #26383f;
+                color: #26372f;
+                font-family: Georgia, 'Times New Roman', serif;
+                line-height: 1.7;
             }
 
             header {
@@ -117,107 +119,120 @@
             }
 
 /* SERENA HAVEN ADMIN DASHBOARD DESIGN*/
-body {
-    background: #f5f3ee;
-    color: #26352f;
-    font-family: "Segoe UI", Arial, sans-serif;
-    line-height: 1.6;
-    margin: 0;
-    padding: 30px;
-}
-
-h1, h2 {
-    color: #244b3c;
-    letter-spacing: 0.3px;
-}
+/* merged body selector above */
 
 h1 {
-    font-size: 23px;
-    margin-top: 28px;
+    color: #173f32;
+    font-family: "Georgia", serif;
+    font-size: clamp(30px 4vw 44px);
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-align: center;
+    margin: 0 auto 12px;
+    font-size: clamp(30px, 4vw, 44px);
+
+h2 {
+    color: #173f32;
+    font-size: 25px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    margin: 34px 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #c9ad72;
 }
 
-p{
-    color: #626d66;
+p {
+    color: #6e746b;
 }
+
 button {
-    background: #244b3c;
-    color: #ffffff;
-    border: none;
-    border-radius: 8px;
-    padding: 11px 18px;
-    margin: 5px 5px 5px 0;
-    font-size: 14px;
+    background: #173f32;
+    color: #f8f2e4;
+    border: 1px solid #173f32;
+    border-radius: 3px;
+    padding: 12px 22px;
+    margin: 6px 8px 6px 0;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
     font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
     cursor: pointer;
-    transition: background 0.2s ease;
+    transition: background 0.25s ease, color 0.25s ease;
 }
 
 button:hover {
-    background: #356b5a;
+    background: #c9ad72;
+    border-color: #c9ad72;
+    color: #173f32;
 }
+
 button:disabled {
-    opacity: 0.6;
+    opacity: 0.55;
     cursor: not-allowed;
 }
 
 input, select, textarea {
     max-width: 100%;
-    padding: 10px 12px;
-    border: 1px solid #d8ded8;
-    border-radius: 7px;
-    font: inherit;
     box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #d9d0bf;
+    background: #fffdf8;
+    color: #26372f;
+    font: 14px Arial, sans-serif;
 }
 
 input:focus, select:focus, textarea:focus {
-    outline: 2px solid #9ab9a7;
-    outline-offset: 1px;
+    outline: 1px solid #c9ad72;
+    outline-offset: 2px;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    background: #ffffff;
-    margin-top: 18px;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 4px 18px rgba(31, 53, 43, 0.07);
+    background: #fffdf8;
+    margin-top: 22px;
+    box-shadow: 0 8px 28px rgba(35, 48, 39, 0.06);
 }
 
 th {
-    background: #244b3c;
-    color: #ffffff;
+    background: #173f32;
+    color: #f8f2e4;
     text-align: left;
-    font-weight: 600;
-    padding: 14px 12px;
+    padding: 16px 14px;
+    font: 600 11px Arial, sans-serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
 }
 
 td {
-    padding: 12px;
-    border-bottom: 1px solid #e8ece8;
+    padding: 15px 14px;
+    border-bottom: 1px solid #e9e1d2;
     text-align: left;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+}
+
+tbody tr:nth-child(even) {
+    background: #f8f4ec;
 }
 
 tbody tr:hover {
-    background: #edf4ef;
+    background: #efe7df;
 }
 
 @media (max-width: 768px) {
     body {
-        padding: 16px;
+        padding: 20px 14px;
     }
 
     h1 {
-        font-size: 25px;
+        font-size: 30px;
     }
     table {
         display: block;
         overflow-x: auto;
         white-space: nowrap;
-    }
-
-    button {
-        max-width: 100%;
     }
 }
         </style>
@@ -292,6 +307,7 @@ tbody tr:hover {
             const upcomingCount = document.getElementById("upcomingCount");
             const refreshButton = document.getElementById("refreshButton");
             const logoutButton = document.getElementById("logoutButton");
+            const exportSupabaseButton = document.getElementById("exportSupabaseButton");
 
             function showStatus(message, isError = false) {
                 statusMessage.textContent = message;
@@ -342,11 +358,12 @@ tbody tr:hover {
 
                 if (!authorised) {
                     totalCount.textContent = "_";
-                    upcomingCount.textContent = "_";
                     const row = document.createElement("tr");
                     const cell = document.createElement("td");
+                    cell.colSpan = 7;
                     row.appendChild(cell);
                     tableBody.appendChild(row);
+                    return;
                     return;
                 }
 
@@ -440,9 +457,6 @@ tbody tr:hover {
             });
                 
          loadEnquiries();
-         (async () => {
-             await loadEnquiries();
-         })();
 
          exportSupabaseButton.addEventListener("click", async () => {
             const authorised = await checkAdmin();
