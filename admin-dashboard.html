@@ -115,6 +115,111 @@
                     font-size: 24px;
                 }
             }
+
+/* SERENA HAVEN ADMIN DASHBOARD DESIGN*/
+body {
+    background: #f5f3ee;
+    color: #26352f;
+    font-family: "Segoe UI", Arial, sans-serif;
+    line-height: 1.6;
+    margin: 0;
+    padding: 30px;
+}
+
+h1, h2 {
+    color: #244b3c;
+    letter-spacing: 0.3px;
+}
+
+h1 {
+    font-size: 23px;
+    margin-top: 28px;
+}
+
+p{
+    color: #626d66;
+}
+button {
+    background: #244b3c;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    margin: 5px 5px 5px 0;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+button:hover {
+    background: #356b5a;
+}
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+input, select, textarea {
+    max-width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d8ded8;
+    border-radius: 7px;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid #9ab9a7;
+    outline-offset: 1px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    margin-top: 18px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(31, 53, 43, 0.07);
+}
+
+th {
+    background: #244b3c;
+    color: #ffffff;
+    text-align: left;
+    font-weight: 600;
+    padding: 14px 12px;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #e8ece8;
+    text-align: left;
+}
+
+tbody tr:hover {
+    background: #edf4ef;
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 16px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    button {
+        max-width: 100%;
+    }
+}
         </style>
     </head>
     <body>
@@ -256,7 +361,7 @@
                     showStatus(
                         "Could not load enquiries: " + error.message, true   
                     );
-                    return
+                    return;
                 }
 
                 const records = enquiries || [];
@@ -330,13 +435,14 @@
                  showStatus("Administrator access verified. Enquiries loaded.");
             }
 
-            document.getElementById("refreshButton").addEventListener("click", async () =>{
-                await supabase.auth.signOut();
-                window.location.href = "admin.html";
+            document.getElementById("refreshButton").addEventListener("click", async () => {
+                await loadEnquiries();
             });
                 
          loadEnquiries();
-         const exportSupabaseButton = document.getElementById("exportSupabaseButton");
+         (async () => {
+             await loadEnquiries();
+         })();
 
          exportSupabaseButton.addEventListener("click", async () => {
             const authorised = await checkAdmin();
