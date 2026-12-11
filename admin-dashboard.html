@@ -9,7 +9,7 @@
             * {
                 box-sizing: border-box;
             }
-
+            
             body {
                 margin: 0;
                 padding: 40px;
@@ -69,31 +69,51 @@
                 width: 100%;
                 border-collapse: collapse;
                 min-width: 650px;
+                background: #fffdf8;
+                margin-top: 22px;
+                box-shadow: 0 8px 28px rgba(35, 48, 39, 0.06);
             }
 
             th, td {
                 padding: 13px;
                 border-bottom: 1px solid #e5e5e5;
-                text-align: left;
             }
-
             th {
-                background: #edf3ee;
+                background: #173f32;
+                color: #f8f2e4;
+                text-align: left;
+                padding: 16px 14px;
+                font: 600 11px Arial, sans-serif;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+            }
+            
+            /* Consolidated button styles */
+            button {
+                background: #173f32;
+                color: #f8f2e4;
+                border: 1px solid #173f32;
+                border-radius: 6px;
+                padding: 12px 22px;
+                margin: 6px 8px 6px 0;
+                font-family: Arial, sans-serif;
+                font-size: 14px;
+                font-weight: 600;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+                cursor: pointer;
+                transition: background 0.25s ease, color 0.25s ease;
             }
 
-            button {
-                padding: 10px 15px;
-                border: none;
-                border-radius: 6px;
-                background: #234b3a;
-                color: white;
-                cursor: pointer;
-                font-size: 14px;
+            button:hover {
+                background: #c9ad72;
+                border-color: #c9ad72;
+                color: #173f32;
             }
 
             button:disabled {
-                opacity: 0.6;
-                cursor: wait;
+                opacity: 0.55;
+                cursor: not-allowed;
             }
 
             .danger {
@@ -118,18 +138,18 @@
                 }
             }
 
-/* SERENA HAVEN ADMIN DASHBOARD DESIGN*/
+/* Serena Haven Admin Dashboard custom styles */
 /* merged body selector above */
 
 h1 {
     color: #173f32;
     font-family: "Georgia", serif;
-    font-size: clamp(30px 4vw 44px);
+    font-size: clamp(30px, 4vw, 44px);
     font-weight: 500;
     letter-spacing: 1.5px;
     text-align: center;
     margin: 0 auto 12px;
-    font-size: clamp(30px, 4vw, 44px);
+}
 
 h2 {
     color: #173f32;
@@ -145,32 +165,7 @@ p {
     color: #6e746b;
 }
 
-button {
-    background: #173f32;
-    color: #f8f2e4;
-    border: 1px solid #173f32;
-    border-radius: 3px;
-    padding: 12px 22px;
-    margin: 6px 8px 6px 0;
-    font-family: Arial, sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background 0.25s ease, color 0.25s ease;
-}
-
-button:hover {
-    background: #c9ad72;
-    border-color: #c9ad72;
-    color: #173f32;
-}
-
-button:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-}
+/* (Removed duplicate button styles; see consolidated styles above) */
 
 input, select, textarea {
     max-width: 100%;
@@ -192,21 +187,7 @@ table {
     border-collapse: collapse;
     background: #fffdf8;
     margin-top: 22px;
-    box-shadow: 0 8px 28px rgba(35, 48, 39, 0.06);
-}
-
-th {
-    background: #173f32;
-    color: #f8f2e4;
-    text-align: left;
-    padding: 16px 14px;
-    font: 600 11px Arial, sans-serif;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-}
-
-td {
-    padding: 15px 14px;
+/* (removed duplicate th selector; see above for the single definition) */
     border-bottom: 1px solid #e9e1d2;
     text-align: left;
     font-family: Arial, sans-serif;
@@ -220,7 +201,6 @@ tbody tr:nth-child(even) {
 tbody tr:hover {
     background: #efe7df;
 }
-
 @media (max-width: 768px) {
     body {
         padding: 20px 14px;
@@ -228,11 +208,18 @@ tbody tr:hover {
 
     h1 {
         font-size: 30px;
+        margin: 0 auto 12px;
     }
-    table {
+
+    h2 {
         display: block;
-        overflow-x: auto;
-        white-space: nowrap;
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+        float: none;
+        clear: both;
+        flex: 0 0 100%;
+        margin: 20px auto 18px;
     }
 }
         </style>
@@ -250,8 +237,7 @@ tbody tr:hover {
                 <button id="refreshButton" type="button">Refresh Enquiries</button>
                 <button id="exportSupabaseButton" type="button">Export Database to CSV</button>
                 <button id="logoutButton" type="button">Sign Out</button>
-
-                <p id="statusMessage" role="status">Checking your administrator access...</p>
+                <p id="statusMessage" role="status" aria-live="polite">Checking your administrator access...</p>
              </section>
  
              <section class="stats">
@@ -294,6 +280,7 @@ tbody tr:hover {
         </main>
 
         <script type="module">
+            // This script handles admin authentication, loads booking enquiries from Supabase, enables CSV export, and manages UI actions for the admin dashboard.
             import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
             const supabaseUrl = "https://tsctryqvtnwalgoilagf.supabase.co";
@@ -305,8 +292,6 @@ tbody tr:hover {
             const tableBody = document.getElementById("enquiriesTable");
             const totalCount = document.getElementById("totalCount");
             const upcomingCount = document.getElementById("upcomingCount");
-            const refreshButton = document.getElementById("refreshButton");
-            const logoutButton = document.getElementById("logoutButton");
             const exportSupabaseButton = document.getElementById("exportSupabaseButton");
 
             function showStatus(message, isError = false) {
@@ -348,22 +333,23 @@ tbody tr:hover {
                     return false;
                 }
  
+                totalCount.textContent = "-";
                 return true;
-                
             }
+
             async function loadEnquiries () {
                 tableBody.replaceChildren();
-
                 const authorised = await checkAdmin();
 
                 if (!authorised) {
-                    totalCount.textContent = "_";
+                    totalCount.textContent = "-";
+                    upcomingCount.textContent = "-";
                     const row = document.createElement("tr");
                     const cell = document.createElement("td");
                     cell.colSpan = 7;
+                    cell.textContent = "Administrator access is required to view enquiries.";
                     row.appendChild(cell);
                     tableBody.appendChild(row);
-                    return;
                     return;
                 }
 
@@ -456,7 +442,11 @@ tbody tr:hover {
                 await loadEnquiries();
             });
                 
-         loadEnquiries();
+         // Prevent double loading if script is re-executed
+         if (!window.__enquiriesLoaded) {
+             window.__enquiriesLoaded = true;
+             loadEnquiries();
+         }
 
          exportSupabaseButton.addEventListener("click", async () => {
             const authorised = await checkAdmin();
