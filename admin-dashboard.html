@@ -1,4 +1,4 @@
-DO<!CTYPE html>
+<!DOCTYPE html>
 <html lang="en">
     <head>
         <meta charset="UTF-8">
@@ -246,9 +246,6 @@ header h1 {
     color: #e0c58b;
     font-family: Georgia, serif;
     font-size: clamp(32px, 4vw, 46px);
-/* Duplicate header h1 selector removed; merged above for clarity */
-    font-size: 12px;
-    font-weight: 500;
     letter-spacing: 3px;
     text-transform: uppercase;
     margin: 0;
@@ -358,14 +355,78 @@ tbody tr:hover {
         padding: 20px;
     }
 }
+/*Luxury Boutique Header */
+header.luxury-header {
+    background: linear-gradient(135deg, #102f26, #234b3a, #173f32);
+    color: #f8f1e3;
+    text-align: center;
+    padding: 38px 20px 34px;
+    margin: -40px -40px 36px;
+    border-bottom: 3px solid #c9ad72;
+    box-shadow: 0 8px 24px rgba(16, 47, 38, 0.18);
+}
 
+.luxury-header .header-emblem {
+    color: #e0c58b;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
 
+.luxury-header .header-location {
+    color: #c9ad72;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    margin: 0 0 10px;
+}
+
+.luxury-header .header-divider {
+    width: 90px;
+    height: 1px;
+    background: #c9ad72;
+    margin: 18px auto;
+}
+
+.luxury-header .header-subtitle {
+    color: #f8f1e3;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    margin: 0 0 8px;
+}
+
+.luxury-header .header-tagline {
+    color: #d9dfd8;
+    font-family: Georgia, Times, serif;
+    font-size: 14px;
+    font-style: italic;
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    header.luxury-header {
+        margin: -20px -14px 28px;
+        padding: 30px 14px;
+    }
+
+    .luxury-header h1 {
+        letter-spacing: 3px;
+    }
+
+    .luxury-header .header-location {
+        letter-spacing: 3px;
+    }
+}
         </style>
     </head>
     <body>
-        <header>
-            <h1>Serena Haven</h1>
-            <p>Booking Enquiries Dashboard</p>
+        <header class="luxury-header">
+            <div class="header-emblem">*</div>
+            <p class="header-location">NAIROBI, KENYA</p>
+            <h1>SERENA HAVEN</h1>
+            <div class="header-divider"></div>
+            <p class="header-sybtitle">BOOKING MANAGEMENT</p>
+            <P class="header-tagline">Your comfort, our priority.</P>
         </header>
 
         <main>
@@ -423,10 +484,11 @@ tbody tr:hover {
 
     (async () => {
         const supabaseUrl = "https://tsctryqvtnwalgoilagf.supabase.co";
-        //Use the supabase publishable key.
+        // Use the Supabase publishable key.
+        // This key is safe to expose in client-side code as it only allows access to tables and operations permitted by your Supabase Row Level Security (RLS) policies.
+        // Do NOT use service_role or secret keys in client-side code, as those grant full admin access and can compromise your database.
         const supabaseKey = "sb_publishable_7kHY5IRnEAtQ7i5lPtgTFg_MsTwE4pF";
         const supabase = createClient(supabaseUrl, supabaseKey);
-
         const statusMessage = document.getElementById("statusMessage");
         const tableBody = document.getElementById("enquiriesTable");
         const totalCount = document.getElementById("totalCount");
@@ -579,6 +641,12 @@ tbody tr:hover {
 
         document.getElementById("refreshButton").addEventListener("click", loadEnquiries);
 
+        // Move escapeCSV outside the event handler for efficiency
+        const escapeCSV = value => {
+            const text = value == null ? "" : String(value);
+            return '"' + text.replace(/"/g, '""') + '"';
+        };
+
         exportSupabaseButton.addEventListener("click", async () => {
             const authorised = await checkAdmin();
             if (!authorised) return;
@@ -603,10 +671,6 @@ tbody tr:hover {
                     ["Number of Guests", "guests"],
                     ["Date Submitted", "created_at"]
                 ];
-                const escapeCSV = value => {
-                    const text = value == null ? "" : String(value);
-                    return '"' + text.replace(/"/g, '""') + '"';
-                };
                 const rows = [
                     columns.map(column => escapeCSV(column[0])).join(","),
                     ...(enquiries || []).map(enquiry =>
@@ -614,15 +678,16 @@ tbody tr:hover {
                     )
                 ];
 
-                const csv = "\uFEFF" + rows.join("\r\n");
-                const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement("a");
                 link.href = url;
-                link.download = "Serena-Haven-Booking.csv";
+                const todayStr = new Date().toISOString().slice(0, 10);
+                link.download = `Serena-Haven-Booking-${todayStr}.csv`;
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showStatus("Export successful. Open the CSV in Excel and use AutoFit Column Width if needed");
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
                 showStatus("Export successful. Open the CSV in Excel and use AutoFit Column Width if needed");
             } catch (error) {
