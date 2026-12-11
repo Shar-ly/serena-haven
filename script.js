@@ -216,7 +216,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 email: email,
                                 room: room,
                                 check_in: arrival || null,
-                                check_Out: departure || null,
+                                check_out: departure || null,
                                 guests: guestCount ? Number(guestCount) : null
                             })
                         }
