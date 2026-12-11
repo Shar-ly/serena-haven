@@ -423,13 +423,8 @@ tbody tr:hover {
 
     (async () => {
         const supabaseUrl = "https://tsctryqvtnwalgoilagf.supabase.co";
-        // Fetch the public Supabase anon key from the backend API.
-        // Never expose a service_role or secret key in frontend code.
-        const keyResponse = await fetch("/api/supabase-key");
-        if (!keyResponse.ok) {
-            throw new Error("Could not retrieve the Supabase key.");
-        }
-        const { key: supabaseKey } = await keyResponse.json();
+        //Use the supabase publishable key.
+        const supabaseKey = "sb_publishable_7kHY5IRnEAtQ7i5lPtgTFg_MsTwE4pF";
         const supabase = createClient(supabaseUrl, supabaseKey);
 
         const statusMessage = document.getElementById("statusMessage");
