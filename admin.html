@@ -167,6 +167,7 @@
                 message.textContent =
                     "Login successful! Your administrator access is verified.";
                 message.style.color = "#176b3a";
+                window.location.href = "admin-dashboard.html";
             } catch (error) {
                 message.textContent =
                     error.message || "Login failed. Please try again.";
