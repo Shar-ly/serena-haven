@@ -337,16 +337,16 @@
             });
                 
          loadEnquries();
-         const exportSupabaseButtton = document.getElementById("exportSupabaseButtton");
+         const exportSupabaseButton = document.getElementById("exportSupabaseButton");
 
-         exportSupabaseButtton.addEventListener("click", async () => {
+         exportSupabaseButton.addEventListener("click", async () => {
             const authorised = await checkAdmin();
 
             if (!authorised) {
                 return;
             }
 
-            exportSupabaseButtton.disabled = true;
+            exportSupabaseButton.disabled = true;
             showStatus("Preparing booking export...");
 
             try {
@@ -391,7 +391,7 @@
                 const link = document.createElement("a");
 
                 link.href = url;
-                linl.dounload = "Serena-Haven-Supabase-Booking.csv";
+                link.download = "Serena-Haven-Supabase-Booking.csv";
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
@@ -401,7 +401,7 @@
             } catch (error) {
                 showStatus("Export failed: " + error.message, true);
             } finally {
-                exportSupabaseButtton.disabled = false;
+                exportSupabaseButton.disabled = false;
             }
          });
         </script>
