@@ -2,7 +2,7 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewpoint" content="width=devce-width, initial-scale=1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Serena Haven | Admin Dashboard</title>
 
         <style>
@@ -230,13 +230,12 @@
                 return true;
                 
             }
-            async function loadEnquries () {
+            async function loadEnquiries () {
                 tableBody.replaceChildren();
 
                 const authorised = await checkAdmin();
 
                 if (!authorised) {
-                    totalCount.textContent = "_",
                     totalCount.textContent = "_";
                     upcomingCount.textContent = "_";
                     const row = document.createElement("tr");
@@ -320,7 +319,7 @@
                         }
 
                         showStatus("Enquiry deleted.");
-                        await loadEnquries();
+                        await loadEnquiries();
                     });
 
                     actionCell.appendChild(deleteButton);
@@ -336,15 +335,13 @@
                 window.location.href = "admin.html";
             });
                 
-         loadEnquries();
+         loadEnquiries();
          const exportSupabaseButton = document.getElementById("exportSupabaseButton");
 
          exportSupabaseButton.addEventListener("click", async () => {
             const authorised = await checkAdmin();
 
-            if (!authorised) {
-                return;
-            }
+            if (!authorised) return;
 
             exportSupabaseButton.disabled = true;
             showStatus("Preparing booking export...");
@@ -353,57 +350,55 @@
                 const { data: enquiries, error } = await supabase
                 .from("booking_enquiries")
                 .select("*")
-                .order("created_at", { ascending: false});
+                .order("created_at", { ascending: false });
 
-                if (error) {
-                    throw error;
-                }
+                if (error) throw error;
 
                 const columns = [
-                    "guest_name",
-                    "email",
-                    "room",
-                    "check_in",
-                    "check_out",
-                    "guests",
-                    "created_at"
+                    ["Guest Name", "guest_name"],
+                    ["Email Address", "email"],
+                    ["Room", "room"],
+                    ["Check-in Date", "check_in"],
+                    ["Check-out Date", "check_out"],
+                    ["Number of Guests", "guests"],
+                    ["Date Submitted", "created_at"]
                 ];
 
                 const escapeCSV = value => {
                     const text = value == null ? "" : String(value);
-                    return '""' + text.replace(/"/g, '""') + '""';
+                    return '"' + text.replace(/"/g, '""') + '"';
                 };
 
-                const csv = [
-                    columns.map(escapeCSV).join(","),
-                    ...(enquiries || []).map(enquiry =>
-                        columns.map(column =>
-                            escapeCSV(enquiry[column])).join(",")
-                    )
-                ].join("\r\n");
+                const rows = [
+                    columns.map(column => escapeCSV(column[0])).join(","),
+                    ...(enquiries || []).map(enquiry => columns.map(column => escapeCSV(enquiry[column[1]]))).join(",")
+            ];
 
-                const blob = new Blob(
-                    ["\uFEFF" + csv],
-                    { type: "text/csv;charset=utf-8;"}
-                );
+            const csv = "\uFEFF" + rows.john("\r\n");
+            const blob = new Blob([csv], {
+                type: "text/csv;charset=utf-8;"
+            });
 
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
 
-                link.href = url;
-                link.download = "Serena-Haven-Supabase-Booking.csv";
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                URL.revokeObjectURL(url);
+            link.href = url;
+            link.dounload = "Serena-Haven-Booking.csv";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
 
-                showStatus("Booking data exported successfully,");
-            } catch (error) {
-                showStatus("Export failed: " + error.message, true);
-            } finally {
-                exportSupabaseButton.disabled = false;
-            }
-         });
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showStatus(
+                "Export successfully. Open the CSV in Excel and use AutoFit Column Width if needed"
+            );
+
+                } catch (error) {
+                    showStatus("Export failed: " + error.message, true);
+                } finally {
+                    exportSupabaseButton.disabled = false;
+                }
+            });
         </script>
     </body>
 </html>
