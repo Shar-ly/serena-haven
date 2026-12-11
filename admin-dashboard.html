@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+DO<!CTYPE html>
 <html lang="en">
     <head>
         <meta charset="UTF-8">
@@ -26,9 +26,15 @@
             }
 
             header h1 {
-                margin: 0 0 8px;
+                color: #e0c58b;
+                font-family: Georgia, serif;
+                font-size: clamp(32px, 4vw, 46px);
+                font-weight: 500;
+                letter-spacing: 4px;
+                text-transform: uppercase;
+                margin: 0 0 10px;
             }
-
+            
             header p {
                 margin: 0;
                 color: #e3e9e4;
@@ -67,11 +73,17 @@
 
             table {
                 width: 100%;
-                border-collapse: collapse;
                 min-width: 650px;
+                border-collapse: collapse;
                 background: #fffdf8;
                 margin-top: 22px;
+                margin: 24px 0;
                 box-shadow: 0 8px 28px rgba(35, 48, 39, 0.06);
+                border-bottom: 1px solid #e9e1d2;
+                border: 1px solid #e3d7bd;
+                text-align: left;
+                font-family: Arial, sans-serif;
+                font-size: 13px;
             }
 
             th, td {
@@ -115,9 +127,16 @@
                 opacity: 0.55;
                 cursor: not-allowed;
             }
-
             .danger {
-                background: #b42318;
+                background: #762f35;
+                color: #fff8ef;
+                border: 1px solid #762f35;
+            }
+
+            .danger:hover {
+                background: #542127 !important;
+                border-color: #c9ad72 !important;
+                color: #ffffff !important;
             }
 
             #statusMessage {
@@ -182,17 +201,7 @@ input:focus, select:focus, textarea:focus {
     outline-offset: 2px;
 }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: #fffdf8;
-    margin-top: 22px;
-/* (removed duplicate th selector; see above for the single definition) */
-    border-bottom: 1px solid #e9e1d2;
-    text-align: left;
-    font-family: Arial, sans-serif;
-    font-size: 13px;
-}
+/* Duplicate table selector removed; see consolidated table styles above */
 
 tbody tr:nth-child(even) {
     background: #f8f4ec;
@@ -236,16 +245,8 @@ header {
 header h1 {
     color: #e0c58b;
     font-family: Georgia, serif;
-    font-size: clamp(32px, 4vw 46px);
-    font-weight: 500;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    margin: 0 0 10px;
-}
-
-header p {
-    color: #f8f1e3;
-    font-family: Arial, sans-serif;
+    font-size: clamp(32px, 4vw, 46px);
+/* Duplicate header h1 selector removed; merged above for clarity */
     font-size: 12px;
     font-weight: 500;
     letter-spacing: 3px;
@@ -268,14 +269,7 @@ header p {
     }
 }
 /* LUXURY BOOKING ENQUIRIES TABLE */
-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: #fffdf8;
-    margin: 24px 0;
-    box-shadow: 0 8px 25px rgba(23, 63, 50, 0.08);
-    border: 1px solid #e3d7bd;
-}
+/* Duplicate table selector removed; see consolidated table styles above */
 
 thead th {
     background: #173f32;
@@ -295,7 +289,7 @@ tbody td {
     color: #35463c;
     border-bottom: 1px solid #eee6d7;
     font-family: Arial, sans-serif;
-    font-size: 13px
+    font-size: 13px;
 }
 
 tbody tr:nth-child(even) {
@@ -359,11 +353,13 @@ tbody tr:hover {
         grid-template-columns: 1fr;
         gap: 14px;
     }
-    
+
     .stats .panel {
         padding: 20px;
     }
 }
+
+
         </style>
     </head>
     <body>
@@ -421,178 +417,175 @@ tbody tr:hover {
              </section>
         </main>
 
-        <script type="module">
-            // This script handles admin authentication, loads booking enquiries from Supabase, enables CSV export, and manages UI actions for the admin dashboard.
-            import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+<script type="module">
+    // This script handles admin authentication, loads booking enquiries from Supabase, enables CSV export, and manages UI actions for the admin dashboard.
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-            const supabaseUrl = "https://tsctryqvtnwalgoilagf.supabase.co";
-            const supabaseKey = "sb_publishable_7kHY5IRnEAtQ7i5lPtgTFg_MsTwE4pF";
+    (async () => {
+        const supabaseUrl = "https://tsctryqvtnwalgoilagf.supabase.co";
+        // Fetch the public Supabase anon key from the backend API.
+        // Never expose a service_role or secret key in frontend code.
+        const keyResponse = await fetch("/api/supabase-key");
+        if (!keyResponse.ok) {
+            throw new Error("Could not retrieve the Supabase key.");
+        }
+        const { key: supabaseKey } = await keyResponse.json();
+        const supabase = createClient(supabaseUrl, supabaseKey);
 
-            const supabase = createClient(supabaseUrl, supabaseKey);
+        const statusMessage = document.getElementById("statusMessage");
+        const tableBody = document.getElementById("enquiriesTable");
+        const totalCount = document.getElementById("totalCount");
+        const upcomingCount = document.getElementById("upcomingCount");
+        const exportSupabaseButton = document.getElementById("exportSupabaseButton");
 
-            const statusMessage = document.getElementById("statusMessage");
-            const tableBody = document.getElementById("enquiriesTable");
-            const totalCount = document.getElementById("totalCount");
-            const upcomingCount = document.getElementById("upcomingCount");
-            const exportSupabaseButton = document.getElementById("exportSupabaseButton");
+        function showStatus(message, isError = false) {
+            statusMessage.textContent = message;
+            statusMessage.style.color = isError ? "#b42318" : "#234b3a";
+        }
 
-            function showStatus(message, isError = false) {
-                statusMessage.textContent = message;
-                statusMessage.style.color = isError ? "#b42318" : "#234b3a";
+        function addCell(row, value) {
+            const cell = document.createElement("td");
+            cell.textContent = value == null || value === ""
+                ? "-"
+                : String(value);
+            row.appendChild(cell);
+        }
+
+        async function checkAdmin() {
+            const { data, error } = await supabase.auth.getSession();
+
+            if (error || !data.session) {
+                showStatus(
+                    "Please sign in through the administrator login page first",
+                    true
+                );
+                return false;
             }
 
-            function addCell(row, value) {
-                const cell = document.createElement("td");
-                cell.textContent = value == null || value === ""
-                    ? "-"
-                    : String(value);
-                row.appendChild(cell);
+            const { data: admin, error: adminError } = await supabase
+                .from("admin_users")
+                .select("user_id")
+                .eq("user_id", data.session.user.id)
+                .maybeSingle();
+
+            if (adminError || !admin) {
+                await supabase.auth.signOut();
+                showStatus(
+                    "Administrator access could not be verified. Please sign in with your authorised admin account.",
+                    true
+                );
+                return false;
             }
 
-            async function checkAdmin() {
-                const { data, error } = await supabase.auth.getSession();
+            totalCount.textContent = "-";
+            return true;
+        }
 
-                if (error || !data.session) {
-                    showStatus(
-                        "Please sign in through the administrator login page first",
-                        true
-                    );
-                    return false;
-                }
-
-                const { data: admin, error: adminError } = await supabase
-                    .from("admin_users")
-                    .select("user_id")
-                    .eq("user_id", data.session.user.id)
-                    .maybeSingle();
-
-                if (adminError || !admin) {
-                    await supabase.auth.signOut();
-                    showStatus(
-                        "Administrator access could not be verified. Please sign in with your authorised admin account.",
-                        true
-                    );
-                    return false;
-                }
- 
-                totalCount.textContent = "-";
-                return true;
-            }
-
-            async function loadEnquiries () {
-                tableBody.replaceChildren();
-                const authorised = await checkAdmin();
-
-                if (!authorised) {
-                    totalCount.textContent = "-";
-                    upcomingCount.textContent = "-";
-                    const row = document.createElement("tr");
-                    const cell = document.createElement("td");
-                    cell.colSpan = 7;
-                    cell.textContent = "Administrator access is required to view enquiries.";
-                    row.appendChild(cell);
-                    tableBody.appendChild(row);
-                    return;
-                }
-
-                showStatus("Loading enquiries...");
-
-                const { data: enquiries, error } = await supabase
-                .from("booking_enquiries")
-                .select("*")
-                .order("created_at", { ascending: false});
-
-                if (error) {
-                    showStatus(
-                        "Could not load enquiries: " + error.message, true   
-                    );
-                    return;
-                }
-
-                const records = enquiries || [];
-                const today = new Date().toISOString().slice(0, 10);
-
-                totalCount.textContent = records.length;
-                upcomingCount.textContent = records.filter(item =>
-                    item.check_in && item.check_in >= today
-                ).length;
-
-                if (records.length === 0) {
-                    const row = document.createElement("tr");
-                    const cell = document.createElement("td");
-                    cell.colSpan = 7;
-                    cell.textContent = 
-                    "No enquiries are stored in supabase yet.";
-                    row.appendChild(cell);
-                    tableBody.appendChild(row);
-
-                    showStatus(
-                        "Access verified. No enquiries are stored in supabase yet."
-                    );
-                    return;
-                }
-
-                records.forEach(item => {
-                    const row = document.createElement("tr");
-
-                    addCell (row, item.guest_name);
-                    addCell (row, item.email);
-                    addCell (row, item.room);
-                    addCell (row, item.check_in);
-                    addCell (row, item.check_out);
-                    addCell (row, item.guests);
-
-                    const actionCell = document.createElement("td");
-                    const deleteButton = document.createElement("button");
-
-                    deleteButton.textContent = "Delete";
-                    deleteButton.className = "danger";
-
-                    deleteButton.addEventListener("click", async () => {
-                        if(!confirm("Delete this enquiry permanently?")) {
-                            return;
-                        }
-
-                        deleteButton.disabled = true;
-                        const { error: deleteError } = await supabase 
-                        .from("booking_enquiries")
-                        .delete()
-                        .eq("id", item.id);
-
-                        if (deleteError) {
-                            showStatus(
-                                "Could not delete enquiry: " + deleteError.message,
-                                true
-                            );
-                            deleteButton.disabled = false;
-                            return;
-                        }
-
-                        showStatus("Enquiry deleted.");
-                        await loadEnquiries();
-                    });
-
-                    actionCell.appendChild(deleteButton);
-                    row.appendChild(actionCell);
-                    tableBody.appendChild(row);
-                 });
-
-                 showStatus("Administrator access verified. Enquiries loaded.");
-            }
-
-            document.getElementById("refreshButton").addEventListener("click", async () => {
-                await loadEnquiries();
-            });
-                
-         // Prevent double loading if script is re-executed
-         if (!window.__enquiriesLoaded) {
-             window.__enquiriesLoaded = true;
-             loadEnquiries();
-         }
-
-         exportSupabaseButton.addEventListener("click", async () => {
+        async function loadEnquiries () {
+            tableBody.replaceChildren();
             const authorised = await checkAdmin();
 
+            if (!authorised) {
+                totalCount.textContent = "-";
+                upcomingCount.textContent = "-";
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+                cell.colSpan = 7;
+                cell.textContent = "Administrator access is required to view enquiries.";
+                row.appendChild(cell);
+                tableBody.appendChild(row);
+                return;
+            }
+
+            showStatus("Loading enquiries...");
+
+            const { data: enquiries, error } = await supabase
+            .from("booking_enquiries")
+            .select("*")
+            .order("created_at", { ascending: false});
+
+            if (error) {
+                showStatus(
+                    "Could not load enquiries: " + error.message, true   
+                );
+                return;
+            }
+
+            const records = enquiries || [];
+            const today = new Date().toISOString().slice(0, 10);
+
+            totalCount.textContent = records.length;
+            upcomingCount.textContent = records.filter(item =>
+                item.check_in && item.check_in >= today
+            ).length;
+
+            if (records.length === 0) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+                cell.colSpan = 7;
+                cell.textContent = 
+                "No enquiries are stored in supabase yet.";
+                row.appendChild(cell);
+                tableBody.appendChild(row);
+
+                showStatus(
+                    "Access verified. No enquiries are stored in supabase yet."
+                );
+                return;
+            }
+
+            records.forEach(item => {
+                const row = document.createElement("tr");
+
+                addCell (row, item.guest_name);
+                addCell (row, item.email);
+                addCell (row, item.room);
+                addCell (row, item.check_in);
+                addCell (row, item.check_out);
+                addCell (row, item.guests);
+
+                const actionCell = document.createElement("td");
+                const deleteButton = document.createElement("button");
+
+                deleteButton.textContent = "Delete";
+                deleteButton.className = "danger";
+
+                deleteButton.addEventListener("click", async () => {
+                    if(!confirm("Delete this enquiry permanently?")) {
+                        return;
+                    }
+
+                    deleteButton.disabled = true;
+                    const { error: deleteError } = await supabase 
+                    .from("booking_enquiries")
+                    .delete()
+                    .eq("id", item.id);
+
+                    if (deleteError) {
+                        showStatus(
+                            "Could not delete enquiry: " + deleteError.message,
+                            true
+                        );
+                        deleteButton.disabled = false;
+                        return;
+                    }
+
+                    showStatus("Enquiry deleted.");
+                    await loadEnquiries();
+                });
+
+                actionCell.appendChild(deleteButton);
+                row.appendChild(actionCell);
+                tableBody.appendChild(row);
+            });
+
+            showStatus("Administrator access verified. Enquiries loaded.");
+        }
+
+        document.getElementById("refreshButton").addEventListener("click", loadEnquiries);
+
+        exportSupabaseButton.addEventListener("click", async () => {
+            const authorised = await checkAdmin();
             if (!authorised) return;
 
             exportSupabaseButton.disabled = true;
@@ -600,9 +593,9 @@ tbody tr:hover {
 
             try {
                 const { data: enquiries, error } = await supabase
-                .from("booking_enquiries")
-                .select("*")
-                .order("created_at", { ascending: false });
+                    .from("booking_enquiries")
+                    .select("*")
+                    .order("created_at", { ascending: false });
 
                 if (error) throw error;
 
@@ -615,42 +608,37 @@ tbody tr:hover {
                     ["Number of Guests", "guests"],
                     ["Date Submitted", "created_at"]
                 ];
-
                 const escapeCSV = value => {
                     const text = value == null ? "" : String(value);
                     return '"' + text.replace(/"/g, '""') + '"';
                 };
+                const rows = [
+                    columns.map(column => escapeCSV(column[0])).join(","),
+                    ...(enquiries || []).map(enquiry =>
+                        columns.map(column => escapeCSV(enquiry[column[1]])).join(",")
+                    )
+                ];
 
-            const rows = [
-                columns.map(column => escapeCSV(column[0])).join(","),
-                ...(enquiries || []).map(enquiry => columns.map(column => escapeCSV(enquiry[column[1]])).join(","))
-            ];
+                const csv = "\uFEFF" + rows.join("\r\n");
+                const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "Serena-Haven-Booking.csv";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showStatus("Export successful. Open the CSV in Excel and use AutoFit Column Width if needed");
+            } catch (error) {
+                showStatus("Export failed: " + error.message, true);
+            } finally {
+                exportSupabaseButton.disabled = false;
+            }
+        });
 
-            const csv = "\uFEFF" + rows.join("\r\n");
-            const blob = new Blob([csv], {
-                type: "text/csv;charset=utf-8;"
-            });
-
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-
-            link.href = url;
-            link.download = "Serena-Haven-Booking.csv";
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showStatus(
-                "Export successful. Open the CSV in Excel and use AutoFit Column Width if needed"
-            );
-
-                } catch (error) {
-                    showStatus("Export failed: " + error.message, true);
-                } finally {
-                    exportSupabaseButton.disabled = false;
-                }
-            });
-        </script>
+        loadEnquiries();
+    })();
+</script>
     </body>
 </html>
