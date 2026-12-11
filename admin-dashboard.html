@@ -212,7 +212,7 @@
                 }
 
                 const { data: admin, error: adminError } = await supabase
-                    .from("admin_user")
+                    .from("admin_users")
                     .select("user_id")
                     .eq("user_id", data.session.user.id)
                     .maybeSingle();
