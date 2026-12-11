@@ -313,6 +313,57 @@ tbody tr:hover {
         white-space: nowrap;
     }
 }
+
+/* LUXURY SERENA HAVEN STATISTICS CARDS*/
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+    margin: 30px 0;
+}
+
+.stats .panel {
+    background: linear-gradient(145deg, #ffffff, #f6f0e3);
+    border: 1px solid #d7c49b;
+    border-top: 4px solid #c9ad72;
+    padding: 26px 24px;
+    box-shadow: 0 8px 24px rgba(23, 63, 50, 0.07);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stats .panel:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(23, 63, 50, 0.12);
+}
+
+.stats .panel h3 {
+    margin: 0 0 12px;
+    color: #6e746b;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.stats .stat-number {
+    color: #173f32;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 42px;
+    line-height: 1.2;
+    font-weight: 500;
+}
+
+@media (max-width: 600px) {
+    .stats {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+    
+    .stats .panel {
+        padding: 20px;
+    }
+}
         </style>
     </head>
     <body>
