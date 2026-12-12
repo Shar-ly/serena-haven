@@ -570,8 +570,9 @@ header.luxury-header {
         // This key is safe to expose in client-side code as it only allows access to tables and operations permitted by your Supabase Row Level Security (RLS) policies.
         // Do NOT use service_role or secret keys in client-side code, as those grant full admin access and can compromise your database.
         const supabaseKey = "sb_publishable_7kHY5IRnEAtQ7i5lPtgTFg_MsTwE4pF";
+        // WARNING: Never expose service_role or secret keys in client-side code. Only use the public (publishable) key as shown below.
         const supabase = createClient(supabaseUrl, supabaseKey);
-        const statusMessage = document.getElementById("statusMessage");
+        const statusMessageElement = document.getElementById("statusMessage");
         const tableBody = document.getElementById("enquiriesTable");
         const totalCount = document.getElementById("totalCount");
         const upcomingCount = document.getElementById("upcomingCount");
@@ -582,8 +583,8 @@ header.luxury-header {
         const exportSupabaseButton = document.getElementById("exportSupabaseButton");
 
         function showStatus(message, isError = false) {
-            statusMessage.textContent = message;
-            statusMessage.style.color = isError ? "#b42318" : "#234b3a";
+            statusMessageElement.textContent = message;
+            statusMessageElement.style.color = isError ? "#b42318" : "#234b3a";
         }
 
         function addCell(row, value) {
@@ -624,6 +625,9 @@ header.luxury-header {
             return true;
         }
 
+        // Calculate today's date once per page load
+        const today = new Date().toISOString().slice(0, 10);
+
         async function loadEnquiries () {
             tableBody.replaceChildren();
             const authorised = await checkAdmin();
@@ -649,37 +653,42 @@ header.luxury-header {
 
             if (error) {
                 showStatus(
-                    "Could not load enquiries: " + error.message, true   
+                    "Could not load enquiries: " + error.message, true
                 );
                 return;
             }
 
             const records = enquiries || [];
-            
+
+            const normalizeStatus = value => String(value || "Pending")
+                .trim()
+                .toLowerCase()
+                .replace(/[\s_-]+/g, "")
+                .replace(/[\s_-]+/g, "");
+
             const searchTerm = document.getElementById("bookingSearch").value
-            .trim()
-            .toLowerCase();
+                .trim()
+                .toLowerCase();
 
             const selectedFilter = document.getElementById("bookingFilter").value;
 
             const filteredRecords = records.filter(item => {
                 const matchesSearch = [
-                item.guest_name,
-                item.email,
-                item.room
+                    item.guest_name,
+                    item.email,
+                    item.room
                 ].some(value =>
-                String(value ||
-                "").toLocaleLowerCase().includes(searchTerm)
+                    String(value || "")
+                        .toLowerCase()
+                        .includes(searchTerm)
                 );
 
-                const matchesStatus = 
-                selectedFilter === "all" ||
-                (item.booking_status || "Pending") === selectedFilter;
+                const matchesStatus =
+                    selectedFilter === "all" ||
+                    normalizeStatus(item.booking_status) === normalizeStatus(selectedFilter);
 
-                return matchesSearch && matchesStatus
+                return matchesSearch && matchesStatus;
             });
-            
-            const today = new Date().toISOString().slice(0, 10);
 
             totalCount.textContent = records.length;
             upcomingCount.textContent = records.filter(item =>
@@ -687,36 +696,42 @@ header.luxury-header {
             ).length;
 
             pendingCount.textContent = records.filter(item =>
-            (item.booking_status || "Pending") === "Pending"
+                normalizeStatus(item.booking_status) === "pending"
             ).length;
 
             confirmedCount.textContent = records.filter(item =>
-            item.booking_status === "Confirmed"
+                normalizeStatus(item.booking_status) === "confirmed"
             ).length;
 
             checkedInCount.textContent = records.filter(item =>
-                (item.booking_status || "")
-                    .trim()
-                    .toLowerCase()
-                    .replace(/[-_]/g, " ") === "checked in"
+                normalizeStatus(item.booking_status) === "checkedin"
             ).length;
 
             cancelledCount.textContent = records.filter(item =>
-            item.booking_status === "Cancelled"
+                normalizeStatus(item.booking_status) === "cancelled"
             ).length;
 
             if (records.length === 0) {
                 const row = document.createElement("tr");
                 const cell = document.createElement("td");
                 cell.colSpan = 8;
-                cell.textContent = 
-                "No enquiries are stored in supabase yet.";
+                cell.textContent = "No enquiries are stored in Supabase yet.";
                 row.appendChild(cell);
                 tableBody.appendChild(row);
 
-                showStatus(
-                    "Access verified. No enquiries are stored in supabase yet."
-                );
+                showStatus("Access verified. No enquiries are stored in Supabase yet.");
+                return;
+            }
+
+            if (filteredRecords.length === 0) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+                cell.colSpan = 8;
+                cell.textContent = "No enquiries match your search or filter.";
+                row.appendChild(cell);
+                tableBody.appendChild(row);
+
+                showStatus("Administrator access verified. No matching enquiries found.");
                 return;
             }
 
@@ -738,7 +753,7 @@ header.luxury-header {
                const bookingStatus = [
                "Pending",
                "Confirmed",
-               "Checked-In",
+               "Checked In",
                "Cancelled"
             ];
 
@@ -749,16 +764,20 @@ header.luxury-header {
                 statusSelect.appendChild(option);
             });
 
-            const currentStatus = String(item.booking_status || "Pending").trim();
+            // Normalize stored values such as "checked-in" and "checked_in".
+            const normalizeStatus = value => String(value || "Pending")
+                .trim()
+                .toLowerCase()
+                .replace(/[\s_-]+/g, "");
+
             const matchingStatus = bookingStatus.find(status =>
-                status.toLowerCase() === currentStatus.toLowerCase()
+                normalizeStatus(status) === normalizeStatus(item.booking_status)
             );
             statusSelect.value = matchingStatus || "Pending";
 
             statusSelect.addEventListener("change", async () => {
                 const selectedStatus = statusSelect.value
-                .trim()
-                .replace(/-/g, "");
+                .trim();
 
 
                 statusSelect.disabled = true;
@@ -839,7 +858,15 @@ header.luxury-header {
         loadEnquiries();
     });
 
-    // Export booking enquiries to CSV
+    // Utility function to escape CSV values
+    function escapeCSV(value) {
+        const text = value == null ? "" : String(value);
+        if (/[",\r\n]/.test(text)) {
+            return '"' + text.replace(/"/g, '""') + '"';
+        }
+        return text;
+    }
+
     exportSupabaseButton.addEventListener("click", async () => {
         const authorised = await checkAdmin();
 
@@ -876,13 +903,6 @@ header.luxury-header {
                 "guests",
                 "created_at"
             ];
-            const escapeCSV = (value) => {
-                const text = value == null ? "" : String(value);
-                if (/[",\r\n]/.test(text)) {
-                    return '"' + text.replace(/"/g, '""') + '"';
-                }
-                return text;
-            };
 
             const csvContent = [
                 columns.map(escapeCSV).join(","),
