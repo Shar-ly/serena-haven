@@ -720,70 +720,93 @@ header.luxury-header {
          });
 
 
+         showStatus("Administrator access verified. Enquiries loaded.");
+    }
 
-            showStatus("Administrator access verified. Enquiries loaded successfully.");
+    // Refresh the booking enquiries
+    document.getElementById("refreshButton").addEventListener("click", () => {
+        loadEnquiries();
+    });
+
+    // Export booking enquiries to CSV
+    exportSupabaseButton.addEventListener("click", async () => {
+        const authorised = await checkAdmin();
+
+        if (!authorised) {
+            showStatus("Please sign in as an administrator first.", true);
+            return;
         }
 
-        document.getElementById("refreshButton").addEventListener("click", loadEnquiries);
+        exportSupabaseButton.disabled = true;
+        showStatus("Preparing your CSV export...");
 
-        // Move escapeCSV outside the event handler for efficiency
-        const escapeCSV = value => {
-            const text = value == null ? "" : String(value);
-            return '"' + text.replace(/"/g, '""') + '"';
-        };
+        try {
+            const { data: rows, error } = await supabase
+                .from("booking_enquiries")
+                .select("*")
+                .order("created_at", { ascending: false });
 
-        exportSupabaseButton.addEventListener("click", async () => {
-            const authorised = await checkAdmin();
-            if (!authorised) return;
-
-            exportSupabaseButton.disabled = true;
-            showStatus("Preparing booking export...");
-
-            try {
-                const { data: enquiries, error } = await supabase
-                    .from("booking_enquiries")
-                    .select("*")
-                    .order("created_at", { ascending: false });
-
-                if (error) throw error;
-
-                const columns = [
-                    ["Guest Name", "guest_name"],
-                    ["Email Address", "email"],
-                    ["Room", "room"],
-                    ["Check-in Date", "check_in"],
-                    ["Check-out Date", "check_out"],
-                    ["Number of Guests", "guests"],
-                    ["Date Submitted", "created_at"]
-                ];
-                const rows = [
-                    columns.map(column => escapeCSV(column[0])).join(","),
-                    ...(enquiries || []).map(enquiry =>
-                        columns.map(column => escapeCSV(enquiry[column[1]])).join(",")
-                    )
-                ];
-
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement("a");
-                link.href = url;
-                const todayStr = new Date().toISOString().slice(0, 10);
-                link.download = `Serena-Haven-Booking-${todayStr}.csv`;
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-                showStatus("Export successful. Open the CSV in Excel and use AutoFit Column Width if needed");
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-                showStatus("Export successful. Open the CSV in Excel and use AutoFit Column Width if needed");
-            } catch (error) {
-                showStatus("Export failed: " + error.message, true);
-            } finally {
-                exportSupabaseButton.disabled = false;
+            if (error) {
+                throw error;
             }
-        });
 
-        loadEnquiries();
-    })();
+            if (!rows || rows.length === 0) {
+                showStatus("There are no enquiries to export.", true);
+                return;
+            }
+
+            const columns = [
+                "id",
+                "guest_name",
+                "email",
+                "room",
+                "check_in",
+                "check_out",
+                "guests",
+                "created_at"
+            ];
+
+            const escapeCSV = (value) => {
+                const text = value == null ? "" : String(value);
+                return '"' + text.replace(/"/g, '""') + '"';
+            };
+
+            const csvContent = [
+                columns.map(escapeCSV).join(","),
+                ...rows.map(row =>
+                    columns.map(column => escapeCSV(row[column])).join(",")
+                )
+            ].join("\r\n");
+
+            const blob = new Blob(
+                ["\uFEFF" + csvContent],
+                { type: "text/csv;charset=utf-8;" }
+            );
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = "serena-haven-booking-enquiries.csv";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            URL.revokeObjectURL(url);
+            showStatus("CSV export completed successfully.");
+
+        } catch (error) {
+            showStatus("Export failed: " + error.message, true);
+
+        } finally {
+            exportSupabaseButton.disabled = false;
+        }
+    });
+
+    // Load enquiries when the dashboard opens
+    loadEnquiries();
+
+})();
 </script>
     </body>
 </html>
