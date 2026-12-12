@@ -823,6 +823,31 @@ header.luxury-header {
                 const actionCell = document.createElement("td");
                 const deleteButton = document.createElement("button");
 
+                const viewButton = document.createElement("button");
+
+                viewButton.textContent = "View Details";
+                viewButton.className = "view-details-btn";
+                viewButton.type = "button";
+
+                viewButton.addEventListener("click", () => {
+                    alert(
+                        "BOOKING  DETAILS\n\n" + 
+                        "Guest: " + (item.guest_name || "Not provided") +
+             "\n" + 
+                    "Email: " + (item.guest_name || "Not provided") + "\n" +
+                    "Room: " + (item.room || "Not provided") + "\n" +
+                    "Check-in: " + (item.check_in || "Not provided") + 
+            "\n" + 
+                    "Chrck-out: " + (item.check_out || "Not provided") +
+            "\n" + 
+                    "Guests: " + (item.guests ?? "Not provided") + "\n" +
+                    "Status: " +n(item.booking_status || "Pending")
+
+                    );
+                });
+
+                actionCell.appendChild(viewButton);
+
                 deleteButton.textContent = "Delete";
                 deleteButton.className = "danger";
                 deleteButton.addEventListener("click", async () => {
