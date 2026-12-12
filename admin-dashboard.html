@@ -421,7 +421,7 @@ header.luxury-header {
 /* Booking search and filter controls */
 .booking-tools {
     display: grid;
-    grid-template-columns: minmax(200px, 2fr) minmax(180px 1fr) auto;
+    grid-template-columns: minmax(200px, 2fr) minmax(180px, 1fr) auto;
     gap: 12px;
     align-items: center;
     margin: 20px 0 12px;
@@ -500,7 +500,7 @@ header.luxury-header {
                     type="search"
                     id="bookingSearch"
                     placeholder="Search guest, email or room..."
-                    aria-label="Search booking enquaries">
+                    aria-label="Search booking enquiries">
 
                     <select id="bookingFilter" aria-label="Filter booking enquiries">
                         <option value="all">All enquiries</option>
@@ -672,7 +672,7 @@ header.luxury-header {
                "Cancelled"
             ];
 
-            bookingStatuses.forEach(status => {
+            bookingStatus.forEach(status => {
                 const option = document.createElement("option");
                 option.value = status;
                 option.textContent = status;
@@ -682,7 +682,7 @@ header.luxury-header {
             statusSelect.value = 
             bookingStatus.includes(item.booking_status)
               ? item.booking_status
-              : "pending";
+              : "Pending";
             statusSelect.addEventListener("change", async () => {
                 statusSelect.disabled = true
 
@@ -699,9 +699,11 @@ header.luxury-header {
                     showStatus("Booking status updated successfully.");
                 }
 
-                statusCell.appendChild(statusSelect);
-                row.appendChild(statusCell);
-            })
+                statusSelect.disabled = false;
+            });
+
+            statusCell.appendChild(statusSelect);
+            row.appendChild(statusCell);
 
 // create the action column
 
