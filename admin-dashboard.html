@@ -503,9 +503,11 @@ header.luxury-header {
                     aria-label="Search booking enquiries">
 
                     <select id="bookingFilter" aria-label="Filter booking enquiries">
-                        <option value="all">All enquiries</option>
-                        <option value="upcoming">Upcoming check-ins</option>
-                        <option value="today">Today's check-ins</option>
+                        <option value="all">All bookings</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Checked In">Checked In</option>
+                        <option value="Cancelled">Cancelled</option>
                     </select>
 
                 <button id="clearBookingFilters" type="button">Clear Filters</button>
@@ -628,6 +630,30 @@ header.luxury-header {
             }
 
             const records = enquiries || [];
+            
+            const searchTerm = document.getElementById("bookingSearch").value
+            .trim()
+            .toLowerCase();
+
+            const selectedFilter = document.getElementById("bookingFilter").value;
+
+            const filteredRecords = records.filter(item => {
+                const matchesSearch = [
+                item.guest_name,
+                item.email,
+                item.room
+                ].some(value =>
+                String(value ||
+                "").toLocaleLowerCase().includes(searchTerm)
+                );
+
+                const matchesStatus = 
+                selectedFilter === "all" ||
+                (item.booking_status || "Pending") === selectedFilter;
+
+                return matchesSearch && matchesStatus
+            });
+            
             const today = new Date().toISOString().slice(0, 10);
 
             totalCount.textContent = records.length;
@@ -650,7 +676,7 @@ header.luxury-header {
                 return;
             }
 
-            records.forEach(item => {
+            filteredRecords.forEach(item => {
                 const row = document.createElement("tr");
 
                 addCell(row, item.guest_name);
@@ -843,7 +869,28 @@ header.luxury-header {
         }
     });
 
-    // Load enquiries when the dashboard opens
+    // Search bookings as you type
+
+    document.getElementById("bookingSearch").addEventListener("input", () => {
+        loadEnquiries();
+    });
+
+    // Filter bookings when a status is selected
+
+document.getElementById("bookingFilter").addEventListener("change", () => {
+    loadEnquiries();
+});
+
+// Clear the search and reset the filter
+
+document.getElementById("clearBookingFilters").addEventListener("click", () => {
+    document.getElementById("bookingSearch").value ="";
+    document.getElementById("bookingFilter").value =
+    "all";
+    loadEnquiries();
+});
+
+// Load enquiries when the dasboard opens
     loadEnquiries();
 
 })();
