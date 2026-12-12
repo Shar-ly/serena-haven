@@ -684,23 +684,42 @@ header.luxury-header {
               ? item.booking_status
               : "Pending";
             statusSelect.addEventListener("change", async () => {
-                statusSelect.disabled = true
+                const selectedStatus = statusSelect.value;
+
+                const allowedStatus = [
+                "Pending",
+                "Confirmed",
+                "Checked In",
+                "Cancelled"
+                ];
+
+                if (!allowedStatus.includes(selectedStatus)) {
+                    showStatus("Invalid booking status selected.", true);
+                    statusSelect.value = item.booking_status || "Pending";
+                    return;
+                }
+
+                statusSelect.disabled = true;
 
                 const { error } = await supabase
                 .from("booking_enquiries")
-                .update({ booking_status: statusSelect.value })
+                .update({ booking_status: selectedStatus })
                 .eq("id", item.id);
 
-                if(error) {
-                    showStatus("Could not update booking status: " + error.message, true);
-                    statusSelect.value = item.booking_status || "Pending";
+                if (error) {
+                    showStatus(
+                        "Could not update booking status: " + error.message,
+                        true
+                    );
+                    statusSelect.value = item.booking_status ||
+                    "Pending";
                 } else {
-                    item.booking_status = statusSelect.value;
+                    item.booking_status = selectedStatus;
                     showStatus("Booking status updated successfully.");
                 }
 
                 statusSelect.disabled = false;
-            });
+         });  
 
             statusCell.appendChild(statusSelect);
             row.appendChild(statusCell);
