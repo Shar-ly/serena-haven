@@ -608,7 +608,7 @@ header.luxury-header {
                 upcomingCount.textContent = "-";
                 const row = document.createElement("tr");
                 const cell = document.createElement("td");
-                cell.colSpan = 7;
+                cell.colSpan = 8;
                 cell.textContent = "Administrator access is required to view enquiries.";
                 row.appendChild(cell);
                 tableBody.appendChild(row);
@@ -662,17 +662,19 @@ header.luxury-header {
                 addCell(row, item.check_out);
                 addCell(row, item.guests);
 
-                const actionCell = document.createElement("td");
-                const statusLabel = document.createElement("span");
-                const today = new Date().toLocaleDateString("en-CA");
+                // create the booking status column
 
+                const statusCell = document.createElement("td");
+                const statusLabel = document.createElement("span");
+                const checkIntoday = new Date().toISOString().slice(0, 10);
+               
                 if (!item.check_in) {
                     statusLabel.textContent = "No date";
                     statusLabel.className = "booking-status";
-                }else if (item.check_in == today) {
+                }else if (item.check_in === checkIntoday) {
                     statusLabel.textContent = "Check-in today";
                     statusLabel.className = "booking-status status-today";
-                } else if (item.check_in > checkInToday) {
+                } else if (item.check_in > checkIntoday) {
                     statusLabel.textContent = "Upcoming";
                     statusLabel.className = "booking-status status-upcoming";
                 } else {
@@ -682,6 +684,8 @@ header.luxury-header {
 
                 statusCell.appendChild(statusLabel);
                 row.appendChild(statusCell);
+
+// create the action column
 
                 const actioNCell = document.createElement("td");
                 const deleteButton = document.createElement("button");
