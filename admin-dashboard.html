@@ -843,7 +843,6 @@ header.luxury-header {
 // create the action column
 
                 const actionCell = document.createElement("td");
-                const deleteButton = document.createElement("button");
 
                 const viewButton = document.createElement("button");
 
@@ -869,6 +868,8 @@ header.luxury-header {
                 });
 
                 actionCell.appendChild(viewButton);
+
+                const deleteButton = document.createElement("button");
 
                 deleteButton.textContent = "Delete";
                 deleteButton.className = "danger";
