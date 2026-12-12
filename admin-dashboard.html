@@ -850,10 +850,21 @@ header.luxury-header {
                 viewButton.className = "view-details-btn";
                 viewButton.type = "button";
 
-                viewButton.oneclick = function () {
-                    alert("View Details button is working!");
-                };
-
+                viewButton.addEventListener("clic", function () {
+                    alert(
+                        "BOOKING DETAILS\n\n" + 
+                        "Guest: " + (item.guest_name || "Not provided") +
+                    "\n" +
+                           "Email: " + (item.email || "Not provided") + "\n" +
+                           "Room: " + (item.rooom || "Not provided") + "\n" +
+                           "Check-in: " + (item.check_in || "Not provided") + 
+                    "\n" +
+                          "Check-out: " + (item.check_out ||"Not provided") +
+                    "\n" + 
+                          "Guests: " + (item.guests ?? "Not provided") + "\n" +
+                          "Status: " + (item.booking_status) || "Pending"
+                    );
+                });
                 actionCell.appendChild(viewButton);
 
                 const deleteButton = document.createElement("button");
