@@ -756,13 +756,16 @@ header.luxury-header {
             statusSelect.value = matchingStatus || "Pending";
 
             statusSelect.addEventListener("change", async () => {
-                const selectedStatus = statusSelect.value;
+                const selectedStatus = statusSelect.value
+                .trim()
+                .replace(/-/g, "");
+
 
                 statusSelect.disabled = true;
 
                 const { error } = await supabase
                     .from("booking_enquiries")
-                    .update({ booking_status: selectedStatus.trim() })
+                    .update({ booking_status: selectedStatus })
                     .eq("id", item.id);
 
                 if (error) {
