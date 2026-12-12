@@ -466,8 +466,8 @@ header.luxury-header {
             <p class="header-location">NAIROBI, KENYA</p>
             <h1>SERENA HAVEN</h1>
             <div class="header-divider"></div>
-            <p class="header-sybtitle">BOOKING MANAGEMENT</p>
-            <P class="header-tagline">Your comfort, our priority.</P>
+            <p class="header-subtitle">BOOKING MANAGEMENT</p>
+            <p class="header-tagline">Your comfort, our priority.</p>
         </header>
 
         <main>
@@ -500,17 +500,15 @@ header.luxury-header {
                     type="search"
                     id="bookingSearch"
                     placeholder="Search guest, email or room..."
-                    ariel-label="Search booking enquaries">
+                    aria-label="Search booking enquaries">
 
                     <select id="bookingFilter" aria-label="Filter booking enquiries">
                         <option value="all">All enquiries</option>
                         <option value="upcoming">Upcoming check-ins</option>
-                        <option value="today">Past check-ins</option>
+                        <option value="today">Today's check-ins</option>
                     </select>
 
-                    <button id="clearBookingFilters" type="button">Clear Filters</button>
-                    Clear Filters
-                </button>
+                <button id="clearBookingFilters" type="button">Clear Filters</button>
                 </div>
 
                 <p id="bookingResults" aria-live="polite"></p>
@@ -531,7 +529,7 @@ header.luxury-header {
 
                         <tbody id="enquiriesTable">
                             <tr>
-                                <td colspan="7">Loading Enquiries</td>
+                                <td colspan="8">Loading Enquiries</td>
                             </tr>
                         </tbody>
                     </table>
@@ -640,7 +638,7 @@ header.luxury-header {
             if (records.length === 0) {
                 const row = document.createElement("tr");
                 const cell = document.createElement("td");
-                cell.colSpan = 7;
+                cell.colSpan = 8;
                 cell.textContent = 
                 "No enquiries are stored in supabase yet.";
                 row.appendChild(cell);
@@ -687,12 +685,11 @@ header.luxury-header {
 
 // create the action column
 
-                const actioNCell = document.createElement("td");
+                const actionCell = document.createElement("td");
                 const deleteButton = document.createElement("button");
 
                 deleteButton.textContent = "Delete";
                 deleteButton.className = "danger";
-
                 deleteButton.addEventListener("click", async () => {
                     if (!confirm("Delete this enquiry permanently?")) {
                         return;
@@ -722,8 +719,6 @@ header.luxury-header {
                 row.appendChild(actionCell);
                 tableBody.appendChild(row);
          });
-
-
          showStatus("Administrator access verified. Enquiries loaded.");
     }
 
