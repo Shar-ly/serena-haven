@@ -704,8 +704,11 @@ header.luxury-header {
             ).length;
 
             checkedInCount.textContent = records.filter(item =>
-                normalizeStatus(item.booking_status) === "checkedin"
-            ).length;
+                String(item.booking_status || "")
+                .trim()
+                .toLocaleLowerCase()
+                .replace(/-/g, "") === "checked in"
+        ).length;
 
             cancelledCount.textContent = records.filter(item =>
                 normalizeStatus(item.booking_status) === "cancelled"
@@ -810,6 +813,7 @@ header.luxury-header {
                 showStatus("Booking status updated successfully.");
 
                 await loadEnquiries();
+                return;
             });
             statusCell.appendChild(statusSelect);
             row.appendChild(statusCell);
