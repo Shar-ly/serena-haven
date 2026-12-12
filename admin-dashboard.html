@@ -454,6 +454,25 @@ header.luxury-header {
              <section class="panel">
                 <h2>Booking Enquiries</h2>
 
+                <div class="booking-tools">
+                    <input 
+                    type="search"
+                    id="bookingSearch"
+                    placeholder="Search guest, email or room..."
+                    ariel-label="Search booking enquaries">
+
+                    <select id="bookingFilter" aria-label="Filter booking enquiries">
+                        <option value="all">All enquiries</option>
+                        <option value="upcoming">Upcoming check-ins</option>
+                        <option value="today">Past check-ins</option>
+                    </select>
+
+                    <button id="clearBookingFilters" type="button">Clear Filters</button>
+                    Clear Filters
+                </button>
+                </div>
+
+                <p id="bookingResults" aria-live="polite"></p>
                 <div class="table-wrap">
                     <table>
                         <thead>
