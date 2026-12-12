@@ -417,6 +417,47 @@ header.luxury-header {
         letter-spacing: 3px;
     }
 }
+
+/* Booking search and filter controls */
+.booking-tools {
+    display: grid;
+    grid-template-columns: minmax(200px, 2fr) minmax(180px 1fr) auto;
+    gap: 12px;
+    align-items: center;
+    margin: 20px 0 12px;
+}
+
+.booking-tools input,
+.booking-tools select {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    border: 1px solid #d9d0bf;
+    border-radius: 7px;
+    background: #fffdf8;
+    color: #26372f;
+    padding: 12px 14px;
+}
+
+.booking-tools button {
+    min-height: 46px;
+    margin: 0;
+    white-space: nowrap;
+}
+
+#bookingResults {
+    font-size: 13px;
+    margin: 8px 0 16px;
+}
+
+@media (max-width: 700px) {
+    .booking-tools {
+        grid-template-columns: 1fr;
+    }
+    .booking-tools button {
+        width: 100%;
+    }
+}
         </style>
     </head>
     <body>
@@ -483,6 +524,7 @@ header.luxury-header {
                                 <th>Check-in</th>
                                 <th>Check-out</th>
                                 <th>Guests</th>
+                                <th>Status</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -613,26 +655,48 @@ header.luxury-header {
             records.forEach(item => {
                 const row = document.createElement("tr");
 
-                addCell (row, item.guest_name);
-                addCell (row, item.email);
-                addCell (row, item.room);
-                addCell (row, item.check_in);
-                addCell (row, item.check_out);
-                addCell (row, item.guests);
+                addCell(row, item.guest_name);
+                addCell(row, item.email);
+                addCell(row, item.room);
+                addCell(row, item.check_in);
+                addCell(row, item.check_out);
+                addCell(row, item.guests);
 
                 const actionCell = document.createElement("td");
+                const statusLabel = document.createElement("span");
+                const today = new Date().toLocaleDateString("en-CA");
+
+                if (!item.check_in) {
+                    statusLabel.textContent = "No date";
+                    statusLabel.className = "booking-status";
+                }else if (item.check_in == today) {
+                    statusLabel.textContent = "Check-in today";
+                    statusLabel.className = "booking-status status-today";
+                } else if (item.check_in > checkInToday) {
+                    statusLabel.textContent = "Upcoming";
+                    statusLabel.className = "booking-status status-upcoming";
+                } else {
+                    statusLabel.textContent = "Past check-in";
+                    statusLabel.className = "booking-status status-past";
+                }
+
+                statusCell.appendChild(statusLabel);
+                row.appendChild(statusCell);
+
+                const actioNCell = document.createElement("td");
                 const deleteButton = document.createElement("button");
 
                 deleteButton.textContent = "Delete";
                 deleteButton.className = "danger";
 
                 deleteButton.addEventListener("click", async () => {
-                    if(!confirm("Delete this enquiry permanently?")) {
+                    if (!confirm("Delete this enquiry permanently?")) {
                         return;
                     }
 
                     deleteButton.disabled = true;
-                    const { error: deleteError } = await supabase 
+
+                    const { error: deleteError } = await supabase
                     .from("booking_enquiries")
                     .delete()
                     .eq("id", item.id);
@@ -653,9 +717,11 @@ header.luxury-header {
                 actionCell.appendChild(deleteButton);
                 row.appendChild(actionCell);
                 tableBody.appendChild(row);
-            });
+         });
 
-            showStatus("Administrator access verified. Enquiries loaded.");
+
+
+            showStatus("Administrator access verified. Enquiries loaded successfully.");
         }
 
         document.getElementById("refreshButton").addEventListener("click", loadEnquiries);
