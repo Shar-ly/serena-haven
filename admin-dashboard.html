@@ -767,9 +767,9 @@ header.luxury-header {
 
                 if (error) {
                    console.error("Booking status update error:", error);
-                   console.log("Selected status:",
-                   JSON.stringify(selectedStatus));
-                   console.log("Booking ID:", item.id);
+                   // Optionally log selectedStatus for debugging only during development
+                   // console.log("Selected status:", JSON.stringify(selectedStatus));
+                   // Removed Booking ID log for production
 
                    showStatus(
                     "Could not update booking status: " + error.message, true
