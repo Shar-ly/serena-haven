@@ -694,7 +694,7 @@ header.luxury-header {
             ).length;
 
             checkedInCount.textContent = records.filter(item =>
-            (item.booking_status || "").trim().toLocaleLowerCase === "Checked In"
+                (item.booking_status || "").trim().toLocaleLowerCase() === "checked-in"
             ).length;
 
             cancelledCount.textContent = records.filter(item =>
@@ -727,7 +727,7 @@ header.luxury-header {
                 addCell(row, item.guests);
 
                const statusCell = document.createElement("td");
-               const statusSelect = document.createElement("select")
+               const statusSelect = document.createElement("select");
 
                statusSelect.className = "booking-status-select";
 
@@ -756,24 +756,28 @@ header.luxury-header {
 
                 const { error } = await supabase
                     .from("booking_enquiries")
-                    .update({ booking_status: (selectedStatus).trim()
-                    })
+                    .update({ booking_status: selectedStatus.trim() })
                     .eq("id", item.id);
 
                 if (error) {
-                    showStatus(
-                        "Could not update booking status:" + error.message,
-                        true
-                    );
+                   console.error("Booking status update error:", error);
+                   console.log("Selected status:",
+                   JSON.stringify(selectedStatus));
+                   console.log("Booking ID:", item.id);
 
-                    statusSelect.value = item.booking_status ||
-                    "Pending";
+                   showStatus(
+                    "Could not update booking status: " + error.message, true
+                   );
 
-                    statusSelect.disabled = false;
-                    return;
+                   statusSelect.value = bookingStatus.includes(item.booking_status)
+                    ? item.booking_status
+                    : "Pending";
+                   statusSelect.disabled = false;
+                   return;
                 }
 
                 item.booking_status = selectedStatus;
+                statusSelect.disabled = false;
 
                 showStatus("Booking status updated successfully.");
 
