@@ -561,6 +561,7 @@ header.luxury-header {
 
 <script type="module">
     // This script handles admin authentication, loads booking enquiries from Supabase, enables CSV export, and manages UI actions for the admin dashboard.
+    // Note: Client-side safety depends on Supabase Row Level Security (RLS) being properly configured to restrict access.
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     (async () => {
@@ -577,7 +578,7 @@ header.luxury-header {
         const pendingCount = document.getElementById("pendingCount");
         const confirmedCount = document.getElementById("confirmedCount");
         const checkedInCount = document.getElementById("checkedInCount");
-        const cancelledCount = document.getElementById("cancelledCount")
+        const cancelledCount = document.getElementById("cancelledCount");
         const exportSupabaseButton = document.getElementById("exportSupabaseButton");
 
         function showStatus(message, isError = false) {
@@ -694,7 +695,10 @@ header.luxury-header {
             ).length;
 
             checkedInCount.textContent = records.filter(item =>
-                (item.booking_status || "").trim().toLocaleLowerCase() === "checked-in"
+                (item.booking_status || "")
+                    .trim()
+                    .toLowerCase()
+                    .replace(/[-_]/g, " ") === "checked in"
             ).length;
 
             cancelledCount.textContent = records.filter(item =>
@@ -745,10 +749,12 @@ header.luxury-header {
                 statusSelect.appendChild(option);
             });
 
-            statusSelect.value = 
-            bookingStatus.includes(item.booking_status)
-              ? item.booking_status
-              : "Pending";
+            const currentStatus = String(item.booking_status || "Pending").trim();
+            const matchingStatus = bookingStatus.find(status =>
+                status.toLowerCase() === currentStatus.toLowerCase()
+            );
+            statusSelect.value = matchingStatus || "Pending";
+
             statusSelect.addEventListener("change", async () => {
                 const selectedStatus = statusSelect.value;
 
@@ -867,10 +873,12 @@ header.luxury-header {
                 "guests",
                 "created_at"
             ];
-
             const escapeCSV = (value) => {
                 const text = value == null ? "" : String(value);
-                return '"' + text.replace(/"/g, '""') + '"';
+                if (/[",\r\n]/.test(text)) {
+                    return '"' + text.replace(/"/g, '""') + '"';
+                }
+                return text;
             };
 
             const csvContent = [
@@ -926,7 +934,7 @@ document.getElementById("clearBookingFilters").addEventListener("click", () => {
     loadEnquiries();
 });
 
-// Load enquiries when the dasboard opens
+// Load enquiries when the dashboard opens
     loadEnquiries();
 
 })();
