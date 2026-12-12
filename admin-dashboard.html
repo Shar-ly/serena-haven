@@ -755,9 +755,10 @@ header.luxury-header {
                 statusSelect.disabled = true;
 
                 const { error } = await supabase
-                .from("booking_enquiries")
-                .update({ booking_status: selectedStatus })
-                .eq("id", item.id)
+                    .from("booking_enquiries")
+                    .update({ booking_status: (selectedStatus).trim()
+                    })
+                    .eq("id", item.id);
 
                 if (error) {
                     showStatus(
