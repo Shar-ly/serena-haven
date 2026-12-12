@@ -850,22 +850,9 @@ header.luxury-header {
                 viewButton.className = "view-details-btn";
                 viewButton.type = "button";
 
-                viewButton.addEventListener("click", () => {
-                    alert(
-                        "BOOKING  DETAILS\n\n" + 
-                        "Guest: " + (item.guest_name || "Not provided") +
-             "\n" + 
-                    "Email: " + (item.guest_name || "Not provided") + "\n" +
-                    "Room: " + (item.room || "Not provided") + "\n" +
-                    "Check-in: " + (item.check_in || "Not provided") + 
-            "\n" + 
-                    "Chrck-out: " + (item.check_out || "Not provided") +
-            "\n" + 
-                    "Guests: " + (item.guests ?? "Not provided") + "\n" +
-                    "Status: " +n(item.booking_status || "Pending")
-
-                    );
-                });
+                viewButton.oneclick = function () {
+                    alert("View Details button is working!");
+                };
 
                 actionCell.appendChild(viewButton);
 
