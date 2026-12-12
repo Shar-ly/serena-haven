@@ -660,28 +660,48 @@ header.luxury-header {
                 addCell(row, item.check_out);
                 addCell(row, item.guests);
 
-                // create the booking status column
+               const statusCell = document.createElement("td");
+               const statusSelect = document.createElement("select")
 
-                const statusCell = document.createElement("td");
-                const statusLabel = document.createElement("span");
-                const checkIntoday = new Date().toISOString().slice(0, 10);
-               
-                if (!item.check_in) {
-                    statusLabel.textContent = "No date";
-                    statusLabel.className = "booking-status";
-                }else if (item.check_in === checkIntoday) {
-                    statusLabel.textContent = "Check-in today";
-                    statusLabel.className = "booking-status status-today";
-                } else if (item.check_in > checkIntoday) {
-                    statusLabel.textContent = "Upcoming";
-                    statusLabel.className = "booking-status status-upcoming";
+               statusSelect.className = "booking-status-select";
+
+               const bookingStatus = [
+               "Pending",
+               "Confirmed",
+               "Checked-In",
+               "Cancelled"
+            ];
+
+            bookingStatuses.forEach(status => {
+                const option = document.createElement("option");
+                option.value = status;
+                option.textContent = status;
+                statusSelect.appendChild(option);
+            });
+
+            statusSelect.value = 
+            bookingStatus.includes(item.booking_status)
+              ? item.booking_status
+              : "pending";
+            statusSelect.addEventListener("change", async () => {
+                statusSelect.disabled = true
+
+                const { error } = await supabase
+                .from("booking_enquiries")
+                .update({ booking_status: statusSelect.value })
+                .eq("id", item.id);
+
+                if(error) {
+                    showStatus("Could not update booking status: " + error.message, true);
+                    statusSelect.value = item.booking_status || "Pending";
                 } else {
-                    statusLabel.textContent = "Past check-in";
-                    statusLabel.className = "booking-status status-past";
+                    item.booking_status = statusSelect.value;
+                    showStatus("Booking status updated successfully.");
                 }
 
-                statusCell.appendChild(statusLabel);
+                statusCell.appendChild(statusSelect);
                 row.appendChild(statusCell);
+            })
 
 // create the action column
 
