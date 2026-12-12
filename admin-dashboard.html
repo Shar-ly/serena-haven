@@ -490,6 +490,26 @@ header.luxury-header {
                     <h3>Upcoming Check-ins</h3>
                     <div class="stat-number" id="upcomingCount">-</div>
                 </div>
+
+                <div class="panel">
+                    <h3>Pending Bookings</h3>
+                    <div class="stat-number" id="pendingCount">-</div>
+                </div>
+
+                <div class="panel">
+                    <h3>Confirmed Bookings</h3>
+                    <div class="stat-number" id="confirmedCount">-</div>
+                </div>
+
+                <div class="panel">
+                    <h3>Guests Checked In</h3>
+                    <div class="stat-number" id="checkedInCount">-</div>
+                </div>
+
+                <div class="panel">
+                    <h3>Cancelled Bookings</h3>
+                    <div class="stat-number" id="cancelledCount">-</div>
+                </div>
              </section>
 
              <section class="panel">
@@ -554,6 +574,10 @@ header.luxury-header {
         const tableBody = document.getElementById("enquiriesTable");
         const totalCount = document.getElementById("totalCount");
         const upcomingCount = document.getElementById("upcomingCount");
+        const pendingCount = document.getElementById("pendingCount");
+        const confirmedCount = document.getElementById("confirmedCount");
+        const checkedInCount = document.getElementById("checkedInCount");
+        const cancelledCount = document.getElementById("cancelledCount")
         const exportSupabaseButton = document.getElementById("exportSupabaseButton");
 
         function showStatus(message, isError = false) {
@@ -659,6 +683,22 @@ header.luxury-header {
             totalCount.textContent = records.length;
             upcomingCount.textContent = records.filter(item =>
                 item.check_in && item.check_in >= today
+            ).length;
+
+            pendingCount.textContent = records.filter(item =>
+            (item.booking_status || "Pending") === "Pending"
+            ).length;
+
+            confirmedCount.textContent = records.filter(item =>
+            item.booking_status === "Confirmed"
+            ).length;
+
+            checkedInCount.textContent = records.filter(item =>
+            item.booking_status === "Checked In"
+            ).length;
+
+            cancelledCount.textContent = records.filter(item =>
+            item.booking_status === "Cancelled"
             ).length;
 
             if (records.length === 0) {
