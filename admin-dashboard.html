@@ -694,7 +694,7 @@ header.luxury-header {
             ).length;
 
             checkedInCount.textContent = records.filter(item =>
-            item.booking_status === "Checked In"
+            (item.booking_status || "").trim().toLocaleLowerCase === "Checked In"
             ).length;
 
             cancelledCount.textContent = records.filter(item =>
